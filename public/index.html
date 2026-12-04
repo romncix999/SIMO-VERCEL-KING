@@ -87,7 +87,7 @@ pre{margin:0;white-space:pre-wrap;color:var(--gold);font-size:15px}
       <label>For user<select id="gu"></select></label>
       <div class="row">
         <label>Days<input id="gd" type="number" min="1" value="30"></label>
-        <label>Max uses<input id="gm" type="number" min="1" value="10"></label>
+        <label>Max users<input id="gm" type="number" min="1" value="10"></label>
         <label>How many<input id="gc" type="number" min="1" max="50" value="1"></label>
       </div>
       <input id="gn" placeholder="Note (optional)">
@@ -97,7 +97,7 @@ pre{margin:0;white-space:pre-wrap;color:var(--gold);font-size:15px}
     <div id="gmsg" class="msg err"></div>
   </div>
   <div class="card"><h2>Users</h2><div class="tbl"><table><thead><tr><th>ID</th><th>Name</th><th>Phone</th><th>IP</th><th>Status</th><th>Last seen</th><th></th></tr></thead><tbody id="ut"></tbody></table></div></div>
-  <div class="card"><h2>Codes</h2><div class="tbl"><table><thead><tr><th>Code</th><th>User</th><th>Days</th><th>Uses</th><th>Expires</th><th></th></tr></thead><tbody id="ct"></tbody></table></div></div>
+  <div class="card"><h2>Codes</h2><div class="tbl"><table><thead><tr><th>Code</th><th>User</th><th>Days</th><th>Users</th><th>Duration</th><th></th></tr></thead><tbody id="ct"></tbody></table></div></div>
 </section>
 </main>
 
@@ -122,7 +122,7 @@ function paint(d) {
   $("st").textContent = blocked
     ? `Access stopped: ${d.reason}. Send a request to the admin to get a new registration token.`
     : active
-    ? `Active — ${d.left} uses left${d.expire ? " · until " + new Date(d.expire).toLocaleDateString() : ""}`
+    ? `Active${d.expire ? " · until " + new Date(d.expire).toLocaleDateString() : ""}`
     : "Registered. Send a request to the admin to get your access code, then enter it below.";
   $("st").className = "st " + (blocked ? "err" : active ? "ok" : "");
   $("cf").hidden = blocked || active;
@@ -182,7 +182,7 @@ async function refresh() {
   }));
   $("ct").replaceChildren(...d.codes.map((c) => {
     const tr = h("tr");
-    [c.code, c.uname || "-", c.days, `${c.uses}/${c.max_uses}`, c.expire_at ? fmt(c.expire_at) : "not started"].forEach((v) => td(tr, v));
+    [c.code, c.uname || "-", c.days, `${c.uses}/${c.max_uses}`, "per user"].forEach((v) => td(tr, v));
     td(tr, h("button", { className: "sm dng", textContent: "Delete", onclick: async () => { await adm({ action: "a_code_del", code: c.code }); refresh(); } }));
     return tr;
   }));
