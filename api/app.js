@@ -21,7 +21,7 @@ async function isVpn(ip) {
 
 async function activeCode(db, uid) {
   const [r] = await db.execute(
-    "SELECT * FROM king_codes WHERE user_id = ? AND uses < max_uses AND (expire_at IS NULL OR expire_at > ?) ORDER BY created_at LIMIT 1",
+    "SELECT * FROM king_access WHERE user_id = ? AND expire_at > ? ORDER BY expire_at DESC LIMIT 1",
     [uid, Date.now()]
   );
   return r[0] || null;
@@ -74,6 +74,7 @@ async function admin(req, res, db, b) {
   }
   if (a === "a_code_del") {
     await db.execute("DELETE FROM king_codes WHERE code = ?", [String(b.code)]);
+    await db.execute("DELETE FROM king_access WHERE code = ?", [String(b.code)]);
     return out(res, { ok: true });
   }
   if (a === "a_user") {
@@ -120,7 +121,7 @@ module.exports = async (req, res) => {
       const c = await activeCode(db, u.id);
       return out(res, {
         ok: true, state: c ? "active" : "pending", id: u.id, name: u.name,
-        left: c ? c.max_uses - c.uses : 0, expire: c && c.expire_at ? Number(c.expire_at) : null,
+        expire: c ? Number(c.expire_at) : null,
       });
     }
 
@@ -130,10 +131,14 @@ module.exports = async (req, res) => {
       if (!r.length) { await sleep(600); return out(res, { ok: false, message: "Invalid code." }, 403); }
       const k = r[0];
       if (k.user_id && k.user_id !== u.id) return out(res, { ok: false, message: "This code belongs to another user." }, 403);
-      if (k.expire_at && Number(k.expire_at) < Date.now()) return out(res, { ok: false, message: "This code has expired." }, 403);
-      if (k.uses >= k.max_uses) return out(res, { ok: false, message: "This code has no uses left." }, 403);
-      const expire = k.expire_at ? Number(k.expire_at) : Date.now() + k.days * 86400000;
-      await db.execute("UPDATE king_codes SET user_id = ?, expire_at = ? WHERE code = ?", [u.id, expire, code]);
+      // نفس الشخص ما يقدرش يستعمل نفس الكود جوج مرات
+      const [ex] = await db.execute("SELECT expire_at FROM king_access WHERE code = ? AND user_id = ?", [code, u.id]);
+      if (ex.length) return out(res, { ok: false, message: "You already used this code." }, 403);
+      // نحجزو بلاصة (واحد من max_uses أشخاص مختلفين)
+      const [t] = await db.execute("UPDATE king_codes SET uses = uses + 1 WHERE code = ? AND uses < max_uses", [code]);
+      if (!t.affectedRows) return out(res, { ok: false, message: "This code is full." }, 403);
+      const expire = Date.now() + k.days * 86400000;
+      await db.execute("INSERT INTO king_access (code, user_id, expire_at, created_at) VALUES (?, ?, ?, ?)", [code, u.id, expire, Date.now()]);
       return out(res, { ok: true });
     }
 
@@ -144,15 +149,10 @@ module.exports = async (req, res) => {
       const c = await activeCode(db, u.id);
       if (!c) return out(res, { ok: false, state: "pending", message: "No active code. Enter a new code." }, 403);
 
-      // نحجزو استعمال واحد قبل الطلب (باش ما يتعداش العدد بطلبات متوازية)، ونرجعوه إلا فشل
-      const [t] = await db.execute("UPDATE king_codes SET uses = uses + 1 WHERE code = ? AND uses < max_uses", [c.code]);
-      if (!t.affectedRows) return out(res, { ok: false, state: "pending", message: "No uses left." }, 403);
-      const refund = () => db.execute("UPDATE king_codes SET uses = uses - 1 WHERE code = ?", [c.code]);
       try {
         const st = await fetch(`${BASE}/status?sidali=${KEY}`, { headers: { Accept: "application/json" }, signal: AbortSignal.timeout(15000) });
         const sd = st.ok ? await st.json() : null;
         if (!sd || sd.ok !== true || sd.king_rank_enabled !== true) {
-          await refund();
           return out(res, { ok: false, message: "King service is disabled on server." }, 503);
         }
         // الإيميل والباسورد كيمشيو مباشرة، ما كيتخزنوش وما كيتسجلوش
@@ -164,12 +164,10 @@ module.exports = async (req, res) => {
         });
         const d = await rr.json();
         if (!rr.ok || !d || d.ok !== true) {
-          await refund();
           return out(res, { ok: false, message: `Request rejected: ${d?.message || "Error"}` }, 502);
         }
         return out(res, { ok: true, message: d.message || "CPM1 King Rank updated." });
       } catch (e) {
-        await refund();
         throw e;
       }
     }
