@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KING BY SIMO</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#15102e;--card:#201a45;--line:#3a3170;--ink:#f4efe6;--dim:#a79fcf;--gold:#f0c04a;--ok:#5ad19a;--err:#ff7b7b;--wa:#25d366}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;padding:24px 16px 40px;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;display:flex;justify-content:center}
+main{width:100%;max-width:440px}
+[hidden]{display:none!important}
+.brand{text-align:center;margin:8px 0 22px}
+.brand svg{width:54px;height:40px;fill:var(--gold)}
+.brand h1{margin:2px 0 0;font:900 56px/1 Cinzel,Georgia,serif;letter-spacing:.14em;color:var(--gold);padding-left:.14em}
+.brand p{margin:6px 0 0;font:700 13px Cinzel,Georgia,serif;letter-spacing:.5em;color:var(--dim);padding-left:.5em}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;display:grid;gap:14px}
+h2{margin:0;font:700 20px Cinzel,Georgia,serif;letter-spacing:.06em}
+form{display:grid;gap:12px}
+label{display:grid;gap:5px;font-size:14px;color:var(--dim)}
+input,select{font:inherit;padding:12px;border:1px solid var(--line);border-radius:10px;background:#15102e;color:var(--ink);min-width:0;width:100%}
+input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button,.btn{font:inherit;font-weight:700;padding:13px;border:0;border-radius:10px;background:var(--gold);color:#1a1230;cursor:pointer;text-align:center;text-decoration:none;display:block}
+button:disabled{opacity:.6}
+.sm{padding:6px 10px;font-size:13px;display:inline-block;width:auto}
+.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.dng{background:transparent;border:1px solid var(--err);color:var(--err)}
+.wa{background:var(--wa);color:#07210f}
+.msg{min-height:22px;font-weight:600}
+.ok{color:var(--ok)}.err{color:var(--err)}
+.st{padding:12px;border:1px solid var(--line);border-radius:10px;background:#15102e}
+details{color:var(--dim);margin-top:4px}
+summary{cursor:pointer;padding:6px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1;min-width:90px}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+td,th{padding:7px 8px;border-bottom:1px solid var(--line);white-space:nowrap;text-align:left}
+th{color:var(--dim);font-weight:600}
+pre{margin:0;white-space:pre-wrap;color:var(--gold);font-size:15px}
+#adm{display:grid;gap:14px}
+@media(prefers-reduced-motion:no-preference){.card{animation:in .35s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
+</style>
+</head>
+<body>
+<main>
+<header class="brand">
+  <svg viewBox="0 0 54 40" aria-hidden="true"><path d="M3 10l12 12L27 4l12 18 12-12-4 28H7z"/></svg>
+  <h1>KING</h1><p>BY SIMO</p>
+</header>
+
+<section id="reg" class="card" hidden>
+  <h2>Create your account</h2>
+  <form id="rf" autocomplete="off">
+    <label>Full name<input id="name" required maxlength="60"></label>
+    <label>WhatsApp number<input id="phone" type="tel" placeholder="+212..." required></label>
+    <button>Register</button>
+    <div id="rmsg" class="msg err" role="status"></div>
+  </form>
+  <details>
+    <summary>Admin access</summary>
+    <form id="af"><input id="ak" type="password" placeholder="Admin code" autocomplete="off"><button class="ghost">Open admin</button><div id="amsg" class="msg err"></div></form>
+  </details>
+</section>
+
+<section id="task" class="card" hidden>
+  <h2>KING TASK</h2>
+  <div id="st" class="st"></div>
+  <form id="cf" autocomplete="off">
+    <label>Access code<input id="code" placeholder="KING-XXXX-XXXX" required></label>
+    <button>Activate code</button>
+  </form>
+  <form id="tf" autocomplete="off">
+    <label>Email<input id="email" type="email" required></label>
+    <label>Password<input id="password" type="password" required></label>
+    <button>Request King Rank</button>
+  </form>
+  <div id="msg" class="msg" role="status"></div>
+  <a id="wa" class="btn wa" target="_blank" rel="noopener">Send request to admin on WhatsApp</a>
+</section>
+
+<section id="adm" hidden>
+  <div class="card">
+    <h2>Generate codes</h2>
+    <form id="gf">
+      <label>For user<select id="gu"></select></label>
+      <div class="row">
+        <label>Days<input id="gd" type="number" min="1" value="30"></label>
+        <label>Max uses<input id="gm" type="number" min="1" value="10"></label>
+        <label>How many<input id="gc" type="number" min="1" max="50" value="1"></label>
+      </div>
+      <input id="gn" placeholder="Note (optional)">
+      <button>Generate</button>
+    </form>
+    <pre id="new"></pre>
+    <div id="gmsg" class="msg err"></div>
+  </div>
+  <div class="card"><h2>Users</h2><div class="tbl"><table><thead><tr><th>ID</th><th>Name</th><th>Phone</th><th>IP</th><th>Status</th><th>Last seen</th><th></th></tr></thead><tbody id="ut"></tbody></table></div></div>
+  <div class="card"><h2>Codes</h2><div class="tbl"><table><thead><tr><th>Code</th><th>User</th><th>Days</th><th>Uses</th><th>Expires</th><th></th></tr></thead><tbody id="ct"></tbody></table></div></div>
+</section>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const WA = "212769356031";
+let T = localStorage.getItem("king_token"), ME = {}, AK = "";
+const show = (id) => ["reg", "task", "adm"].forEach((s) => ($(s).hidden = s !== id));
+
+async function api(body, hdr = {}) {
+  try {
+    const r = await fetch("/api/app", { method: "POST", headers: { "Content-Type": "application/json", ...hdr }, body: JSON.stringify({ token: T, ...body }) });
+    return await r.json();
+  } catch (e) { return { ok: false, message: "Connection error. Try again." }; }
+}
+const adm = (body) => api(body, { "x-admin-key": AK });
+
+function paint(d) {
+  show("task");
+  ME = { id: d.id, name: d.name };
+  const blocked = d.state === "blocked", active = d.state === "active";
+  $("st").textContent = blocked
+    ? `Access stopped: ${d.reason}. Send a request to the admin to get a new registration token.`
+    : active
+    ? `Active — ${d.left} uses left${d.expire ? " · until " + new Date(d.expire).toLocaleDateString() : ""}`
+    : "Registered. Send a request to the admin to get your access code, then enter it below.";
+  $("st").className = "st " + (blocked ? "err" : active ? "ok" : "");
+  $("cf").hidden = blocked || active;
+  $("tf").hidden = !active;
+  $("wa").href = `https://wa.me/${WA}?text=` + encodeURIComponent(`KING TASK — token request\nName: ${ME.name}\nID: ${ME.id}\n` + (blocked ? `Reason: ${d.reason}` : "Please send me an access code."));
+}
+
+async function boot() {
+  if (!T) return show("reg");
+  const d = await api({ action: "me" });
+  if (d.state === "register") { localStorage.removeItem("king_token"); T = null; return show("reg"); }
+  if (d.state) return paint(d);
+  show("task"); $("st").textContent = d.message || "Error"; $("st").className = "st err";
+}
+
+$("rf").onsubmit = async (e) => {
+  e.preventDefault();
+  const d = await api({ action: "register", name: $("name").value, phone: $("phone").value });
+  if (!d.ok) { $("rmsg").textContent = d.message; return; }
+  T = d.token; localStorage.setItem("king_token", T); boot();
+};
+
+$("cf").onsubmit = async (e) => {
+  e.preventDefault();
+  const d = await api({ action: "redeem", code: $("code").value });
+  $("msg").className = "msg err"; $("msg").textContent = d.ok ? "" : d.message;
+  if (d.ok || d.state) boot();
+};
+
+$("tf").onsubmit = async (e) => {
+  e.preventDefault();
+  const m = $("msg"); m.className = "msg"; m.textContent = "Processing...";
+  const d = await api({ action: "king", email: $("email").value, password: $("password").value });
+  m.className = "msg " + (d.ok ? "ok" : "err"); m.textContent = d.message || "";
+  $("password").value = "";
+  if (d.ok || d.state) setTimeout(boot, 1200);
+};
+
+// ===== Admin =====
+const h = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); kids.forEach((k) => e.append(k)); return e; };
+const td = (tr, v) => { const c = h("td"); if (v instanceof Node) c.append(v); else c.textContent = v ?? ""; tr.append(c); };
+const fmt = (t) => (t ? new Date(Number(t)).toLocaleString() : "-");
+
+async function refresh() {
+  const d = await adm({ action: "a_list" });
+  if (!d.ok) { $("amsg").textContent = d.message; return false; }
+  show("adm");
+  $("gu").replaceChildren(h("option", { value: "", textContent: "Any user (first to redeem)" }), ...d.users.map((u) => h("option", { value: u.id, textContent: `#${u.id} ${u.name}` })));
+  $("ut").replaceChildren(...d.users.map((u) => {
+    const tr = h("tr");
+    [u.id, u.name, u.phone, u.ip || "-", u.blocked ? "Blocked: " + u.reason : "OK", fmt(u.last_seen)].forEach((v) => td(tr, v));
+    const wa = h("a", { className: "btn sm ghost", textContent: "WhatsApp", target: "_blank", rel: "noopener", href: "https://wa.me/" + u.phone.replace(/\D/g, "") });
+    const tg = h("button", { className: "sm " + (u.blocked ? "" : "dng"), textContent: u.blocked ? "Unblock" : "Block", onclick: async () => { await adm({ action: "a_user", id: u.id, op: u.blocked ? "unblock" : "block" }); refresh(); } });
+    const dl = h("button", { className: "sm dng", textContent: "Delete", onclick: async () => { if (confirm("Delete " + u.name + "?")) { await adm({ action: "a_user", id: u.id, op: "delete" }); refresh(); } } });
+    td(tr, h("div", { className: "row" }, wa, tg, dl));
+    return tr;
+  }));
+  $("ct").replaceChildren(...d.codes.map((c) => {
+    const tr = h("tr");
+    [c.code, c.uname || "-", c.days, `${c.uses}/${c.max_uses}`, c.expire_at ? fmt(c.expire_at) : "not started"].forEach((v) => td(tr, v));
+    td(tr, h("button", { className: "sm dng", textContent: "Delete", onclick: async () => { await adm({ action: "a_code_del", code: c.code }); refresh(); } }));
+    return tr;
+  }));
+  return true;
+}
+
+$("af").onsubmit = async (e) => { e.preventDefault(); AK = $("ak").value; $("amsg").textContent = ""; await refresh(); };
+
+$("gf").onsubmit = async (e) => {
+  e.preventDefault();
+  const d = await adm({ action: "a_gen", user_id: $("gu").value, days: $("gd").value, max_uses: $("gm").value, count: $("gc").value, note: $("gn").value });
+  $("gmsg").textContent = d.ok ? "" : d.message;
+  if (d.ok) { $("new").textContent = d.codes.join("\n"); refresh(); }
+};
+
+boot();
+</script>
+</body>
+</html>
