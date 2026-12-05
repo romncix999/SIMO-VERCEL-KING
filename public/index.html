@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>KING BY SIMO</title>
+<title>KING TASK BY SIMO</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Monoton&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#15102e;--card:#201a45;--line:#3a3170;--ink:#f4efe6;--dim:#a79fcf;--gold:#f0c04a;--ok:#5ad19a;--err:#ff7b7b;--wa:#25d366}
 *{box-sizing:border-box}
@@ -42,12 +42,61 @@ pre{margin:0;white-space:pre-wrap;color:var(--gold);font-size:15px}
 #adm{display:grid;gap:14px}
 @media(prefers-reduced-motion:no-preference){.card{animation:in .35s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
 </style>
+<style id="club">
+:root{--bg:#07040f;--card:rgba(26,13,52,.58);--line:rgba(255,255,255,.14);--ink:#f6f1ff;--dim:#c3b6ee;--gold:#ffc84a;--pink:#d61fb4;--violet:#7c3aed;--blue:#2563eb;--cyan:#22e6ff}
+body{background:radial-gradient(1100px 650px at 12% -8%,#2a0c5c 0,transparent 60%),radial-gradient(900px 600px at 105% 18%,#04324a 0,transparent 55%),var(--bg);overflow-x:hidden;padding-top:calc(70px + env(safe-area-inset-top,0px))}
+.glow{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.glow i{position:absolute;border-radius:50%;filter:blur(80px);opacity:.5;will-change:transform}
+.glow i:nth-child(1){width:340px;height:340px;background:#ff2bd6;left:-90px;top:12%;animation:fl1 16s ease-in-out infinite}
+.glow i:nth-child(2){width:300px;height:300px;background:#22e6ff;right:-80px;top:45%;animation:fl2 19s ease-in-out infinite}
+.glow i:nth-child(3){width:320px;height:320px;background:#7c3aed;left:25%;bottom:-120px;animation:fl3 22s ease-in-out infinite}
+@keyframes fl1{50%{transform:translate(70px,90px) scale(1.15)}}
+@keyframes fl2{50%{transform:translate(-80px,-70px) scale(1.2)}}
+@keyframes fl3{50%{transform:translate(60px,-60px) scale(1.1)}}
+.top{position:fixed;left:0;right:0;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;background:linear-gradient(#07040fcc,#07040f00);backdrop-filter:blur(6px)}
+.top .sp{flex:1}
+.ic{width:44px;height:44px;border-radius:50%;padding:0;display:grid;place-items:center;background:rgba(255,255,255,.08);border:1px solid var(--line);color:#fff;backdrop-filter:blur(8px);transition:transform .2s,background .2s,box-shadow .2s}
+.ic:hover{transform:scale(1.08);box-shadow:0 0 18px rgba(214,31,180,.6)}
+.ic svg{width:20px;height:20px;fill:currentColor}
+#mu .pa{display:none}#mu.playing .pa{display:block}#mu.playing .pl{display:none}
+.pill{width:auto;border-radius:22px;padding:0 16px;font-size:14px;font-weight:700;display:inline-flex;gap:6px}
+.eq{display:flex;align-items:flex-end;gap:3px;height:22px}
+.eq b{width:4px;height:5px;border-radius:2px;background:linear-gradient(var(--cyan),#ff2bd6);transition:height .3s}
+.eq.on b{animation:eq 1s ease-in-out infinite}
+.eq.on b:nth-child(2){animation-delay:-.7s}.eq.on b:nth-child(3){animation-delay:-.35s}.eq.on b:nth-child(4){animation-delay:-.9s}.eq.on b:nth-child(5){animation-delay:-.15s}
+@keyframes eq{0%,100%{height:5px}50%{height:22px}}
+.brand svg{fill:var(--gold);filter:drop-shadow(0 0 12px rgba(255,200,74,.8));animation:bob 4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-4px)}}
+.brand h1{font:400 64px/1.05 Monoton,Cinzel,Georgia,serif;letter-spacing:.06em;padding-left:.06em;background:linear-gradient(90deg,#ffd76a,#ff6ad5,#6ee7ff,#ffd76a);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 7s linear infinite;filter:drop-shadow(0 0 16px rgba(255,43,214,.5))}
+@keyframes shine{to{background-position:300% 0}}
+.brand p{font:700 13px Cinzel,Georgia,serif;letter-spacing:.42em;color:var(--dim);text-shadow:0 0 12px rgba(34,230,255,.6)}
+.card{background:var(--card);border:1px solid var(--line);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-radius:22px;box-shadow:0 24px 60px -24px rgba(124,58,237,.75),inset 0 1px 0 rgba(255,255,255,.08)}
+input,select{background:rgba(10,5,24,.7);border-color:var(--line);transition:border-color .25s,box-shadow .25s}
+input:focus-visible,select:focus-visible{outline:none;border-color:var(--cyan);box-shadow:0 0 0 3px rgba(34,230,255,.25),0 0 18px rgba(34,230,255,.25)}
+input:disabled{opacity:.5;cursor:not-allowed}
+button:not(.ghost):not(.dng):not(.ic),.btn:not(.ghost):not(.wa){background:linear-gradient(90deg,var(--pink),var(--violet),var(--blue));background-size:200% 100%;color:#fff;box-shadow:0 10px 26px -10px rgba(214,31,180,.9);transition:background-position .5s,transform .2s,box-shadow .2s}
+button:not(.ghost):not(.dng):not(.ic):hover{background-position:100% 0;transform:translateY(-2px);box-shadow:0 14px 30px -10px rgba(124,58,237,.95)}
+button:active{transform:scale(.98)}
+.ghost{transition:background .2s,border-color .2s}.ghost:hover{background:rgba(255,255,255,.08);border-color:var(--cyan)}
+.st{background:rgba(10,5,24,.6);border-color:var(--line)}
+pre{color:var(--cyan)}
+section{transition:opacity .3s}
+@media(prefers-reduced-motion:reduce){.glow i,.brand h1,.brand svg,.eq.on b{animation:none}}
+</style>
 </head>
 <body>
+<div class="glow" aria-hidden="true"><i></i><i></i><i></i></div>
+<audio id="bg" loop preload="auto"><source src="/1.mp3" type="audio/mpeg"><source src="/1.MP3" type="audio/mpeg"></audio>
+<div class="top">
+  <button id="mu" class="ic" type="button" aria-label="Play music"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pl" d="M8 5v14l11-7z"/><path class="pa" d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button>
+  <div class="eq" id="eq" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></div>
+  <div class="sp"></div>
+  <button id="lo" class="ic pill" type="button" hidden>Logout</button>
+</div>
 <main>
 <header class="brand">
   <svg viewBox="0 0 54 40" aria-hidden="true"><path d="M3 10l12 12L27 4l12 18 12-12-4 28H7z"/></svg>
-  <h1>KING</h1><p>BY SIMO</p>
+  <h1>KING</h1><p>TASK · BY SIMO</p>
 </header>
 
 <section id="reg" class="card" hidden>
@@ -114,7 +163,7 @@ let T = localStorage.getItem("king_token"), ME = {}, AK = "";
 const CRED = "king_cred";
 const getCred = () => { try { return JSON.parse(localStorage.getItem(CRED)) || {}; } catch (e) { return {}; } };
 const saveCred = () => { try { localStorage.setItem(CRED, JSON.stringify({ e: $("email").value, p: $("password").value })); } catch (e) {} };
-const show = (id) => ["reg", "task", "adm"].forEach((s) => ($(s).hidden = s !== id));
+const show = (id) => { ["reg", "task", "adm"].forEach((s) => ($(s).hidden = s !== id)); $("lo").hidden = id === "reg"; };
 
 async function api(body, hdr = {}) {
   try {
@@ -223,6 +272,39 @@ $("gf").onsubmit = async (e) => {
   $("gmsg").textContent = d.ok ? "" : d.message;
   if (d.ok) { $("new").textContent = d.codes.join("\n"); refresh(); }
 };
+
+$("lo").onclick = () => {
+  if (!$("adm").hidden) { AK = ""; $("ak").value = ""; $("amsg").textContent = ""; return show("reg"); }
+  localStorage.removeItem("king_token"); localStorage.removeItem(CRED);
+  T = null; ME = {}; $("msg").textContent = ""; $("rmsg").textContent = "";
+  show("reg");
+};
+
+// ===== Music =====
+const au = $("bg");
+let want = localStorage.getItem("king_music") !== "off";
+const paintMusic = () => {
+  $("mu").classList.toggle("playing", !au.paused);
+  $("eq").classList.toggle("on", !au.paused);
+  $("mu").setAttribute("aria-label", au.paused ? "Play music" : "Pause music");
+};
+const tryPlay = () => au.play().catch(() => {});
+au.volume = 0.5;
+au.onplay = au.onpause = paintMusic;
+au.querySelector("source:last-child").onerror = () => { $("mu").hidden = true; $("eq").hidden = true; };
+$("mu").onclick = () => {
+  if (au.paused) { want = true; localStorage.setItem("king_music", "on"); tryPlay(); }
+  else { want = false; localStorage.setItem("king_music", "off"); au.pause(); }
+};
+if (want) {
+  tryPlay();
+  const first = (e) => {
+    if (e.target.closest && e.target.closest("#mu")) return;
+    if (want && au.paused) tryPlay();
+    removeEventListener("pointerdown", first);
+  };
+  addEventListener("pointerdown", first);
+}
 
 boot();
 </script>
