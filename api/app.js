@@ -14,7 +14,7 @@ async function isVpn(ip) {
       signal: AbortSignal.timeout(3000),
     });
     const d = await r.json();
-    return d.status === "success" && (d.proxy === true || d.hosting === true);
+    return d.status === "success" && d.proxy === true;
   } catch (e) {
     return false;
   }
@@ -22,30 +22,34 @@ async function isVpn(ip) {
 
 async function activeCode(db, uid) {
   const [r] = await db.execute(
-    "SELECT a.*, c.auto FROM king_access a JOIN king_codes c ON c.code = a.code WHERE a.user_id = ? AND a.expire_at > ? ORDER BY a.expire_at DESC LIMIT 1",
+    "SELECT a.*, c.auto, c.days FROM king_access a JOIN king_codes c ON c.code = a.code WHERE a.user_id = ? AND a.expire_at > ? ORDER BY a.expire_at DESC LIMIT 1",
     [uid, Date.now()]
   );
   return r[0] || null;
 }
 
-// فحص المستخدم: التوكن + الـ IP + VPN
+// فحص المستخدم: التوكن (+ VPN مؤقت، + IP صارم اختياري STRICT_IP=1)
 async function guard(req, db, token) {
   const [r] = await db.execute("SELECT * FROM king_users WHERE token = ?", [String(token || "")]);
   const u = r[0];
   if (!u) return { err: { ok: false, state: "register", message: "Register first." } };
   const blocked = (reason) => ({ err: { ok: false, state: "blocked", reason, id: u.id, name: u.name } });
+  // البلوكات الأوتوماتيكية القديمة (IP/VPN) كنحيدوها، غير بلوك الأدمين اليدوي كيبقى
+  if (u.blocked && /^(IP changed|VPN)/i.test(u.reason || "")) {
+    await db.execute("UPDATE king_users SET blocked = 0, reason = NULL WHERE id = ?", [u.id]);
+    u.blocked = 0;
+  }
   if (u.blocked) return blocked(u.reason || "Blocked");
   const ip = getIp(req);
-  if (!u.ip) {
-    await db.execute("UPDATE king_users SET ip = ? WHERE id = ?", [ip, u.id]);
-    u.ip = ip;
+  if (process.env.STRICT_IP === "1" && u.ip && ip !== u.ip) {
+    await db.execute("UPDATE king_users SET blocked = 1, reason = ? WHERE id = ?", ["IP changed", u.id]);
+    return blocked("IP changed");
   }
-  const why = ip !== u.ip ? "IP changed (VPN?)" : (await isVpn(ip)) ? "VPN/Proxy detected" : "";
-  if (why) {
-    await db.execute("UPDATE king_users SET blocked = 1, reason = ? WHERE id = ?", [why, u.id]);
-    return blocked(why);
+  // VPN: كنرفضو الطلب فقط (ماشي بلوك دايم). يطفي VPN ويعاود
+  if (await isVpn(ip)) {
+    return { err: { ok: false, state: "vpn", id: u.id, name: u.name, message: "Turn off your VPN, then try again." } };
   }
-  await db.execute("UPDATE king_users SET last_seen = ? WHERE id = ?", [Date.now(), u.id]);
+  await db.execute("UPDATE king_users SET last_seen = ?, ip = ? WHERE id = ?", [Date.now(), ip, u.id]);
   return { u };
 }
 
@@ -54,7 +58,7 @@ async function admin(req, res, db, b) {
   const a = b.action;
 
   if (a === "a_list") {
-    const [users] = await db.execute("SELECT id, name, phone, ip, created_at, last_seen, blocked, reason FROM king_users ORDER BY id DESC LIMIT 300");
+    const [users] = await db.execute("SELECT u.id, u.name, u.phone, u.ip, u.created_at, u.last_seen, u.blocked, u.reason, (SELECT MAX(x.expire_at) FROM king_access x WHERE x.user_id = u.id AND x.expire_at > ?) AS active_until, (SELECT COUNT(*) FROM king_auto a WHERE a.user_id = u.id) AS auto_on FROM king_users u ORDER BY u.id DESC LIMIT 300", [Date.now()]);
     const [codes] = await db.execute("SELECT c.*, u.name AS uname FROM king_codes c LEFT JOIN king_users u ON u.id = c.user_id ORDER BY c.created_at DESC LIMIT 300");
     return out(res, { ok: true, users, codes });
   }
@@ -100,20 +104,31 @@ module.exports = async (req, res) => {
 
     const ip = getIp(req);
 
-    if (a === "register") {
-      const name = String(b.name || "").trim().slice(0, 60);
+    if (a === "register" || a === "login") {
+      const norm = (x) => String(x || "").trim().replace(/\s+/g, " ").slice(0, 60);
+      const name = norm(b.name);
       const phone = String(b.phone || "").replace(/[^0-9+]/g, "").slice(0, 20);
-      if (name.length < 2 || phone.replace(/\D/g, "").length < 8) {
+      const digits = phone.replace(/\D/g, "");
+      if (name.length < 2 || digits.length < 8) {
         return out(res, { ok: false, message: "Enter your name and WhatsApp number." }, 400);
       }
-      // نفس الإسم + نفس الرقم = نفس الحساب (تسجيل دخول جديد بعد خروج): كيرجع بلا ما يطلب كود إلا كان باقي صالح
-      const digits = phone.replace(/\D/g, "");
-      const [old] = await db.execute("SELECT token, name, phone FROM king_users WHERE LOWER(name) = LOWER(?)", [name]);
-      const same = old.find((x) => x.phone.replace(/\D/g, "") === digits);
-      if (same) return out(res, { ok: true, token: same.token });
+      const [all] = await db.execute("SELECT id, token, name, phone FROM king_users WHERE phone LIKE ? ORDER BY id ASC", ["%" + digits.slice(-8) + "%"]);
+      const mine = all.filter((x) => x.phone.replace(/\D/g, "") === digits);
+
+      if (a === "login") {
+        const hit = mine.filter((x) => x.name.trim().replace(/\s+/g, " ").toLowerCase() === name.toLowerCase());
+        if (!hit.length) { await sleep(500); return out(res, { ok: false, message: "Account not found. Check your name and number, or Register." }, 404); }
+        // إلا كاين أكثر من حساب بنفس المعلومات، كنفضلو لي عندو كود صالح
+        let pick = hit[0];
+        for (const x of hit) { if (await activeCode(db, x.id)) { pick = x; break; } }
+        return out(res, { ok: true, token: pick.token });
+      }
+
+      // register: الرقم ما كيتعاودش
+      if (mine.length) return out(res, { ok: false, message: "This number is already registered. Use Login." }, 409);
       if (await isVpn(ip)) return out(res, { ok: false, message: "Turn off your VPN, then try again." }, 403);
       const [c] = await db.execute("SELECT COUNT(*) AS n FROM king_users WHERE ip = ?", [ip]);
-      if (c[0].n >= 3) return out(res, { ok: false, message: "Too many accounts from this IP. Contact the admin." }, 429);
+      if (c[0].n >= (parseInt(process.env.MAX_PER_IP) || 10)) return out(res, { ok: false, message: "Too many accounts from this network. Contact the admin." }, 429);
       const token = crypto.randomBytes(24).toString("hex");
       await db.execute("INSERT INTO king_users (token, name, phone, ip, created_at) VALUES (?, ?, ?, ?, ?)", [token, name, phone, ip, Date.now()]);
       return out(res, { ok: true, token });
@@ -128,7 +143,7 @@ module.exports = async (req, res) => {
       const [au] = await db.execute("SELECT email, last_day, last_status FROM king_auto WHERE user_id = ?", [u.id]);
       return out(res, {
         ok: true, state: c ? "active" : "pending", id: u.id, name: u.name,
-        expire: c ? Number(c.expire_at) : null,
+        expire: c ? Number(c.expire_at) : null, days: c ? c.days : 0,
         canAuto: !!(c && c.auto),
         autoOn: au.length > 0, autoEmail: au[0] ? au[0].email : "",
         autoLast: au[0] ? `${au[0].last_day} ${au[0].last_status}`.trim() : "",
