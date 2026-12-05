@@ -1,4 +1,5 @@
 const { getDb, newCode, normalizeCode, getIp, isAdmin, crypto } = require("../lib/db");
+const { runKing, encrypt } = require("../lib/king");
 
 const KEY = process.env.SIDALI_KEY || "SIDALI";
 const BASE = "https://gg-sidali-production.up.railway.app/api/sidali";
@@ -21,7 +22,7 @@ async function isVpn(ip) {
 
 async function activeCode(db, uid) {
   const [r] = await db.execute(
-    "SELECT * FROM king_access WHERE user_id = ? AND expire_at > ? ORDER BY expire_at DESC LIMIT 1",
+    "SELECT a.*, c.auto FROM king_access a JOIN king_codes c ON c.code = a.code WHERE a.user_id = ? AND a.expire_at > ? ORDER BY a.expire_at DESC LIMIT 1",
     [uid, Date.now()]
   );
   return r[0] || null;
@@ -65,8 +66,8 @@ async function admin(req, res, db, b) {
     for (let i = 0; i < n; i++) {
       const c = newCode();
       await db.execute(
-        "INSERT INTO king_codes (code, user_id, days, max_uses, note, created_at) VALUES (?, ?, ?, ?, ?, ?)",
-        [c, uid, days, max, String(b.note || "").slice(0, 100), Date.now()]
+        "INSERT INTO king_codes (code, user_id, days, max_uses, note, created_at, auto) VALUES (?, ?, ?, ?, ?, ?, ?)",
+        [c, uid, days, max, String(b.note || "").slice(0, 100), Date.now(), b.auto ? 1 : 0]
       );
       codes.push(c);
     }
@@ -81,7 +82,7 @@ async function admin(req, res, db, b) {
     const id = parseInt(b.id);
     if (b.op === "block") await db.execute("UPDATE king_users SET blocked = 1, reason = 'Blocked by admin' WHERE id = ?", [id]);
     else if (b.op === "unblock") await db.execute("UPDATE king_users SET blocked = 0, reason = '', ip = '' WHERE id = ?", [id]); // الـ IP الجديد كيتخزن عند أول دخول
-    else if (b.op === "delete") await db.execute("DELETE FROM king_users WHERE id = ?", [id]);
+    else if (b.op === "delete") { await db.execute("DELETE FROM king_users WHERE id = ?", [id]); await db.execute("DELETE FROM king_auto WHERE user_id = ?", [id]); }
     else return out(res, { ok: false, message: "Unknown op" }, 400);
     return out(res, { ok: true });
   }
@@ -119,9 +120,13 @@ module.exports = async (req, res) => {
 
     if (a === "me") {
       const c = await activeCode(db, u.id);
+      const [au] = await db.execute("SELECT email, last_day, last_status FROM king_auto WHERE user_id = ?", [u.id]);
       return out(res, {
         ok: true, state: c ? "active" : "pending", id: u.id, name: u.name,
         expire: c ? Number(c.expire_at) : null,
+        canAuto: !!(c && c.auto),
+        autoOn: au.length > 0, autoEmail: au[0] ? au[0].email : "",
+        autoLast: au[0] ? `${au[0].last_day} ${au[0].last_status}`.trim() : "",
       });
     }
 
@@ -149,27 +154,31 @@ module.exports = async (req, res) => {
       const c = await activeCode(db, u.id);
       if (!c) return out(res, { ok: false, state: "pending", message: "No active code. Enter a new code." }, 403);
 
-      try {
-        const st = await fetch(`${BASE}/status?sidali=${KEY}`, { headers: { Accept: "application/json" }, signal: AbortSignal.timeout(15000) });
-        const sd = st.ok ? await st.json() : null;
-        if (!sd || sd.ok !== true || sd.king_rank_enabled !== true) {
-          return out(res, { ok: false, message: "King service is disabled on server." }, 503);
-        }
-        // الإيميل والباسورد كيمشيو مباشرة، ما كيتخزنوش وما كيتسجلوش
-        const rr = await fetch(`${BASE}/king-rank`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ sidali: KEY, email, password }),
-          signal: AbortSignal.timeout(55000),
-        });
-        const d = await rr.json();
-        if (!rr.ok || !d || d.ok !== true) {
-          return out(res, { ok: false, message: `Request rejected: ${d?.message || "Error"}` }, 502);
-        }
-        return out(res, { ok: true, message: d.message || "CPM1 King Rank updated." });
-      } catch (e) {
-        throw e;
-      }
+      const [au] = await db.execute("SELECT 1 FROM king_auto WHERE user_id = ?", [u.id]);
+      if (au.length) return out(res, { ok: false, message: "Turn off AUTOMATICALLY first." }, 403);
+      const r = await runKing(email, password); // الإيميل والباسورد كيمشيو مباشرة، ما كيتخزنوش
+      return out(res, { ok: r.ok, message: r.message }, r.ok ? 200 : r.status);
+    }
+
+    if (a === "auto_on") {
+      const email = String(b.email || "").trim();
+      const password = String(b.password || "");
+      if (!email.includes("@") || !password) return out(res, { ok: false, message: "Enter a valid email and password." }, 400);
+      const c = await activeCode(db, u.id);
+      if (!c) return out(res, { ok: false, state: "pending", message: "No active code. Enter a new code." }, 403);
+      if (!c.auto) return out(res, { ok: false, message: "Your code does not include AUTOMATICALLY." }, 403);
+      const r = await runKing(email, password); // مباشرة: إلا نجح كنفعلو
+      if (!r.ok) return out(res, { ok: false, message: r.message }, r.status);
+      await db.execute(
+        "REPLACE INTO king_auto (user_id, email, pass_enc, last_day, last_status, created_at) VALUES (?, ?, ?, ?, ?, ?)",
+        [u.id, email, encrypt(password), require("../lib/king").today(), "SUCCESS", Date.now()]
+      );
+      return out(res, { ok: true, message: "SUCCESS" });
+    }
+
+    if (a === "auto_off") {
+      await db.execute("DELETE FROM king_auto WHERE user_id = ?", [u.id]);
+      return out(res, { ok: true });
     }
 
     return out(res, { ok: false, message: "Unknown action" }, 400);
