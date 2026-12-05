@@ -106,6 +106,11 @@ module.exports = async (req, res) => {
       if (name.length < 2 || phone.replace(/\D/g, "").length < 8) {
         return out(res, { ok: false, message: "Enter your name and WhatsApp number." }, 400);
       }
+      // نفس الإسم + نفس الرقم = نفس الحساب (تسجيل دخول جديد بعد خروج): كيرجع بلا ما يطلب كود إلا كان باقي صالح
+      const digits = phone.replace(/\D/g, "");
+      const [old] = await db.execute("SELECT token, name, phone FROM king_users WHERE LOWER(name) = LOWER(?)", [name]);
+      const same = old.find((x) => x.phone.replace(/\D/g, "") === digits);
+      if (same) return out(res, { ok: true, token: same.token });
       if (await isVpn(ip)) return out(res, { ok: false, message: "Turn off your VPN, then try again." }, 403);
       const [c] = await db.execute("SELECT COUNT(*) AS n FROM king_users WHERE ip = ?", [ip]);
       if (c[0].n >= 3) return out(res, { ok: false, message: "Too many accounts from this IP. Contact the admin." }, 429);
