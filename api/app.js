@@ -156,13 +156,15 @@ module.exports = async (req, res) => {
       if (!r.length) { await sleep(600); return out(res, { ok: false, message: "Invalid code." }, 403); }
       const k = r[0];
       if (k.user_id && k.user_id !== u.id) return out(res, { ok: false, message: "This code belongs to another user." }, 403);
+      // المدة كتبدا من نهار تصاوب الكود (ماشي من نهار كيدخلو الشخص)
+      const expire = Number(k.created_at) + k.days * 86400000;
+      if (expire <= Date.now()) return out(res, { ok: false, message: "This code has expired." }, 403);
       // نفس الشخص ما يقدرش يستعمل نفس الكود جوج مرات
       const [ex] = await db.execute("SELECT expire_at FROM king_access WHERE code = ? AND user_id = ?", [code, u.id]);
       if (ex.length) return out(res, { ok: false, message: "You already used this code." }, 403);
       // نحجزو بلاصة (واحد من max_uses أشخاص مختلفين)
       const [t] = await db.execute("UPDATE king_codes SET uses = uses + 1 WHERE code = ? AND uses < max_uses", [code]);
       if (!t.affectedRows) return out(res, { ok: false, message: "This code is full." }, 403);
-      const expire = Date.now() + k.days * 86400000;
       await db.execute("INSERT INTO king_access (code, user_id, expire_at, created_at) VALUES (?, ?, ?, ?)", [code, u.id, expire, Date.now()]);
       return out(res, { ok: true });
     }
