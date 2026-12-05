@@ -338,7 +338,7 @@ async function refresh() {
   $("gu").replaceChildren(h("option", { value: "", textContent: "Any user (first to redeem)" }), ...d.users.map((u) => h("option", { value: u.id, textContent: `#${u.id} ${u.name}` })));
   renderUsers();
   $("cl").replaceChildren(...d.codes.map((c) => {
-    const badges = h("div", { className: "badges" }, bd(`${c.uses}/${c.max_uses} users`, c.uses >= c.max_uses ? "err" : "ok"), bd(`${c.days} days`, "gd"));
+    const badges = h("div", { className: "badges" }, bd(`${c.uses}/${c.max_uses} users`, c.uses >= c.max_uses ? "err" : "ok"), (Number(c.created_at) + c.days * 86400000 <= Date.now() ? bd("Expired", "err") : bd(left(Number(c.created_at) + c.days * 86400000 - Date.now()), "gd")));
     if (c.auto) badges.append(bd("AUTO", "cy"));
     if (c.uname) badges.append(bd("For " + c.uname));
     const code = h("button", { className: "code", type: "button", textContent: c.code, title: "Tap to copy", onclick: async (e) => { try { await navigator.clipboard.writeText(c.code); const t = e.target.textContent; e.target.textContent = "Copied ✓"; setTimeout(() => (e.target.textContent = t), 900); } catch (x) {} } });
