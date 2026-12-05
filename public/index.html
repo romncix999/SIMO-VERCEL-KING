@@ -1,91 +1,112 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" translate="no">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="google" content="notranslate">
+<meta name="theme-color" content="#f4efe3">
 <title>KING TASK BY SIMO</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Monoton&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#15102e;--card:#201a45;--line:#3a3170;--ink:#f4efe6;--dim:#a79fcf;--gold:#f0c04a;--ok:#5ad19a;--err:#ff7b7b;--wa:#25d366}
+:root{--bg:#f4efe3;--ink:#121212;--mut:#5b5648;--pri:#ff5a36;--lime:#b8f23a;--sun:#ffd23f;--blue:#8fb0ff;--pink:#ffb3b3;--ok:#13803a;--err:#c81e1e}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;padding:24px 16px 40px;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;display:flex;justify-content:center}
-main{width:100%;max-width:440px}
+html{-webkit-text-size-adjust:100%;background:var(--bg)}
+body{margin:0;min-height:100vh;padding:calc(84px + env(safe-area-inset-top,0px)) 16px calc(48px + env(safe-area-inset-bottom,0px));color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Tahoma,sans-serif;display:flex;justify-content:center;overflow-x:hidden;background:radial-gradient(rgba(0,0,0,.12) 1.2px,transparent 1.3px) 0 0/18px 18px,var(--bg)}
+main{width:100%;max-width:460px;display:grid;gap:20px;align-content:start}
 [hidden]{display:none!important}
-.brand{text-align:center;margin:8px 0 22px}
-.brand svg{width:54px;height:40px;fill:var(--gold)}
-.brand h1{margin:2px 0 0;font:900 56px/1 Cinzel,Georgia,serif;letter-spacing:.14em;color:var(--gold);padding-left:.14em}
-.brand p{margin:6px 0 0;font:700 13px Cinzel,Georgia,serif;letter-spacing:.5em;color:var(--dim);padding-left:.5em}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;display:grid;gap:14px}
-h2{margin:0;font:700 20px Cinzel,Georgia,serif;letter-spacing:.06em}
-form{display:grid;gap:12px}
-label{display:grid;gap:5px;font-size:14px;color:var(--dim)}
-input,select{font:inherit;padding:12px;border:1px solid var(--line);border-radius:10px;background:#15102e;color:var(--ink);min-width:0;width:100%}
-input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-button,.btn{font:inherit;font-weight:700;padding:13px;border:0;border-radius:10px;background:var(--gold);color:#1a1230;cursor:pointer;text-align:center;text-decoration:none;display:block}
-button:disabled{opacity:.6}
-.sm{padding:6px 10px;font-size:13px;display:inline-block;width:auto}
-.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
-.dng{background:transparent;border:1px solid var(--err);color:var(--err)}
-.wa{background:var(--wa);color:#07210f}
-.msg{min-height:22px;font-weight:600}
-.ok{color:var(--ok)}.err{color:var(--err)}
-.st{padding:12px;border:1px solid var(--line);border-radius:10px;background:#15102e}
-details{color:var(--dim);margin-top:4px}
-summary{cursor:pointer;padding:6px 0}
-.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1;min-width:90px}
-.tbl{overflow-x:auto}
-table{border-collapse:collapse;width:100%;font-size:13px}
-td,th{padding:7px 8px;border-bottom:1px solid var(--line);white-space:nowrap;text-align:left}
-th{color:var(--dim);font-weight:600}
-pre{margin:0;white-space:pre-wrap;color:var(--gold);font-size:15px}
-#adm{display:grid;gap:14px}
-@media(prefers-reduced-motion:no-preference){.card{animation:in .35s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
-</style>
-<style id="club">
-:root{--bg:#07040f;--card:rgba(26,13,52,.58);--line:rgba(255,255,255,.14);--ink:#f6f1ff;--dim:#c3b6ee;--gold:#ffc84a;--pink:#d61fb4;--violet:#7c3aed;--blue:#2563eb;--cyan:#22e6ff}
-body{background:radial-gradient(1100px 650px at 12% -8%,#2a0c5c 0,transparent 60%),radial-gradient(900px 600px at 105% 18%,#04324a 0,transparent 55%),var(--bg);overflow-x:hidden;padding-top:calc(70px + env(safe-area-inset-top,0px))}
-.glow{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
-.glow i{position:absolute;border-radius:50%;filter:blur(80px);opacity:.5;will-change:transform}
-.glow i:nth-child(1){width:340px;height:340px;background:#ff2bd6;left:-90px;top:12%;animation:fl1 16s ease-in-out infinite}
-.glow i:nth-child(2){width:300px;height:300px;background:#22e6ff;right:-80px;top:45%;animation:fl2 19s ease-in-out infinite}
-.glow i:nth-child(3){width:320px;height:320px;background:#7c3aed;left:25%;bottom:-120px;animation:fl3 22s ease-in-out infinite}
-@keyframes fl1{50%{transform:translate(70px,90px) scale(1.15)}}
-@keyframes fl2{50%{transform:translate(-80px,-70px) scale(1.2)}}
-@keyframes fl3{50%{transform:translate(60px,-60px) scale(1.1)}}
-.top{position:fixed;left:0;right:0;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;background:linear-gradient(#07040fcc,#07040f00);backdrop-filter:blur(6px)}
+
+/* top bar */
+.top{position:fixed;left:0;right:0;top:0;z-index:30;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;background:var(--bg);border-bottom:3px solid var(--ink)}
 .top .sp{flex:1}
-.ic{width:44px;height:44px;border-radius:50%;padding:0;display:grid;place-items:center;background:rgba(255,255,255,.08);border:1px solid var(--line);color:#fff;backdrop-filter:blur(8px);transition:transform .2s,background .2s,box-shadow .2s}
-.ic:hover{transform:scale(1.08);box-shadow:0 0 18px rgba(214,31,180,.6)}
-.ic svg{width:20px;height:20px;fill:currentColor}
+
+/* buttons: flat color + hard shadow = 3D, no blur */
+button,.btn{font:800 16px system-ui;padding:14px;border:3px solid var(--ink);border-radius:14px;cursor:pointer;text-align:center;text-decoration:none;display:block;color:var(--ink);background:var(--pri);box-shadow:4px 4px 0 var(--ink);transition:transform .08s,box-shadow .08s}
+button:active:not(:disabled),.btn:active{transform:translate(4px,4px);box-shadow:0 0 0 var(--ink)}
+button:disabled{opacity:.55;cursor:wait}
+button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #2f5bff;outline-offset:3px}
+.ic{width:46px;height:46px;border-radius:50%;padding:0;display:grid;place-items:center;background:#fff;box-shadow:3px 3px 0 var(--ink)}
+.ic:active:not(:disabled){transform:translate(3px,3px);box-shadow:0 0 0 var(--ink)}
+.ic svg{width:20px;height:20px;fill:var(--ink)}
+#mu.playing{background:var(--lime)}
 #mu .pa{display:none}#mu.playing .pa{display:block}#mu.playing .pl{display:none}
-.pill{width:auto;border-radius:22px;padding:0 16px;font-size:14px;font-weight:700;display:inline-flex;gap:6px}
-.eq{display:flex;align-items:flex-end;gap:3px;height:22px}
-.eq b{width:4px;height:5px;border-radius:2px;background:linear-gradient(var(--cyan),#ff2bd6);transition:height .3s}
+.pill{width:auto;border-radius:24px;padding:0 18px;font:800 14px system-ui}
+.eq{display:flex;align-items:flex-end;gap:3px;height:24px}
+.eq b{width:5px;height:24px;border-radius:2px;background:var(--ink);transform:scaleY(.2);transform-origin:bottom}
 .eq.on b{animation:eq 1s ease-in-out infinite}
 .eq.on b:nth-child(2){animation-delay:-.7s}.eq.on b:nth-child(3){animation-delay:-.35s}.eq.on b:nth-child(4){animation-delay:-.9s}.eq.on b:nth-child(5){animation-delay:-.15s}
-@keyframes eq{0%,100%{height:5px}50%{height:22px}}
-.brand svg{fill:var(--gold);filter:drop-shadow(0 0 12px rgba(255,200,74,.8));animation:bob 4s ease-in-out infinite}
-@keyframes bob{50%{transform:translateY(-4px)}}
-.brand h1{font:400 64px/1.05 Monoton,Cinzel,Georgia,serif;letter-spacing:.06em;padding-left:.06em;background:linear-gradient(90deg,#ffd76a,#ff6ad5,#6ee7ff,#ffd76a);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 7s linear infinite;filter:drop-shadow(0 0 16px rgba(255,43,214,.5))}
-@keyframes shine{to{background-position:300% 0}}
-.brand p{font:700 13px Cinzel,Georgia,serif;letter-spacing:.42em;color:var(--dim);text-shadow:0 0 12px rgba(34,230,255,.6)}
-.card{background:var(--card);border:1px solid var(--line);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-radius:22px;box-shadow:0 24px 60px -24px rgba(124,58,237,.75),inset 0 1px 0 rgba(255,255,255,.08)}
-input,select{background:rgba(10,5,24,.7);border-color:var(--line);transition:border-color .25s,box-shadow .25s}
-input:focus-visible,select:focus-visible{outline:none;border-color:var(--cyan);box-shadow:0 0 0 3px rgba(34,230,255,.25),0 0 18px rgba(34,230,255,.25)}
-input:disabled{opacity:.5;cursor:not-allowed}
-button:not(.ghost):not(.dng):not(.ic),.btn:not(.ghost):not(.wa){background:linear-gradient(90deg,var(--pink),var(--violet),var(--blue));background-size:200% 100%;color:#fff;box-shadow:0 10px 26px -10px rgba(214,31,180,.9);transition:background-position .5s,transform .2s,box-shadow .2s}
-button:not(.ghost):not(.dng):not(.ic):hover{background-position:100% 0;transform:translateY(-2px);box-shadow:0 14px 30px -10px rgba(124,58,237,.95)}
-button:active{transform:scale(.98)}
-.ghost{transition:background .2s,border-color .2s}.ghost:hover{background:rgba(255,255,255,.08);border-color:var(--cyan)}
-.st{background:rgba(10,5,24,.6);border-color:var(--line)}
-pre{color:var(--cyan)}
-section{transition:opacity .3s}
-@media(prefers-reduced-motion:reduce){.glow i,.brand h1,.brand svg,.eq.on b{animation:none}}
+@keyframes eq{50%{transform:scaleY(1)}}
+
+/* brand: left aligned, poster style */
+.brand{display:grid;gap:10px;justify-items:start;margin:0}
+.brand svg{width:58px;height:46px;overflow:visible}
+.brand h1{margin:0;font:400 clamp(70px,24vw,100px)/.85 "Archivo Black",Impact,"Arial Black",system-ui,sans-serif;letter-spacing:-.02em;color:var(--ink);text-shadow:5px 5px 0 var(--pri)}
+.brand p{margin:0;display:inline-block;background:var(--ink);color:var(--lime);padding:5px 14px;border-radius:8px;transform:rotate(-2deg);font:800 13px system-ui;letter-spacing:.22em}
+
+/* card + forms */
+.card{background:#fff;border:3px solid var(--ink);border-radius:22px;padding:20px;display:grid;gap:16px;box-shadow:7px 7px 0 var(--ink)}
+h2{margin:0;font:400 22px "Archivo Black",Impact,system-ui,sans-serif;letter-spacing:.01em;text-transform:uppercase}
+form{display:grid;gap:14px}
+label{display:grid;gap:6px;font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--ink)}
+input,select{font:600 16px system-ui;letter-spacing:normal;text-transform:none;padding:13px 14px;border:3px solid var(--ink);border-radius:12px;background:#fffdf5;color:var(--ink);min-width:0;width:100%;transition:background .15s,box-shadow .15s}
+input::placeholder{color:#8b856f}
+input:focus,select:focus{outline:none;background:#fff9c9;box-shadow:4px 4px 0 var(--pri)}
+input:disabled{opacity:.5;cursor:not-allowed;background:#e8e2d2}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--ink);padding:0;box-shadow:none}
+.ghost{background:#fff}
+.dng{background:var(--pink)}
+.wa{background:var(--lime)}
+.sm{padding:8px 12px;font-size:13px;display:inline-block;width:auto;border-radius:10px;border-width:2px;box-shadow:3px 3px 0 var(--ink)}
+.sm:active:not(:disabled){transform:translate(3px,3px)}
+.msg{min-height:22px;font-weight:700}
+.ok{color:var(--ok)}.err{color:var(--err)}
+details{color:var(--mut)}
+summary{cursor:pointer;padding:10px 0;font-weight:700;border-top:2px dashed var(--ink);color:var(--ink)}
+.row{display:flex;gap:10px;flex-wrap:wrap;padding-bottom:4px}.row>*{flex:1;min-width:90px}
+pre{margin:0;white-space:pre-wrap;background:var(--ink);color:var(--lime);padding:12px;border-radius:12px;font:700 15px ui-monospace,Menlo,Consolas,monospace;user-select:all}
+pre:empty,#gmsg:empty{display:none}
+.hint{margin:0;font-size:13px;color:var(--mut)}
+
+/* login/register tabs */
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seg button{background:#fff}
+.seg button.on{background:var(--ink);color:var(--lime)}
+
+/* status */
+.st{display:flex;gap:12px;align-items:flex-start;padding:14px;border:3px solid var(--ink);border-radius:16px;background:var(--sun)}
+.st.ok{background:var(--lime)}
+.st.err{background:var(--pink)}
+.dot{flex:none;width:14px;height:14px;border-radius:50%;margin-top:6px;background:var(--ink)}
+.st b{display:block;font:400 22px "Archivo Black",Impact,system-ui,sans-serif;text-transform:uppercase}
+.st small{color:var(--ink);font-size:14px;font-weight:600;opacity:.8}
+.bar{height:14px;border:3px solid var(--ink);border-radius:10px;background:#fff;overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;background:var(--pri)}
+.st.ok,.st.err{color:var(--ink)}
+
+/* admin */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.stat{padding:12px 8px;border:3px solid var(--ink);border-radius:16px;text-align:center;box-shadow:4px 4px 0 var(--ink);background:var(--sun)}
+.stat:nth-child(2){background:var(--lime)}.stat:nth-child(3){background:var(--blue)}
+.stat b{display:block;font:400 30px/1.1 "Archivo Black",Impact,system-ui,sans-serif}
+.stat span{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.list{display:grid;gap:14px}
+.item{display:grid;gap:10px;padding:14px;border:3px solid var(--ink);border-radius:16px;background:#fffdf5;box-shadow:4px 4px 0 var(--ink)}
+.who{display:flex;gap:12px;align-items:center}
+.av{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font:400 18px "Archivo Black",Impact,system-ui,sans-serif;background:var(--sun);border:3px solid var(--ink)}
+.who div{min-width:0}
+.who strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.who small{color:var(--mut);font-weight:600}
+.badges{display:flex;gap:6px;flex-wrap:wrap}
+.bd{font-size:12px;font-weight:800;padding:2px 10px;border:2px solid var(--ink);border-radius:20px;background:#fff;color:var(--ink)}
+.bd.ok{background:var(--lime)}.bd.err{background:var(--pink)}.bd.cy{background:var(--blue)}.bd.gd{background:var(--sun)}
+.meta{font-size:12px;color:var(--mut);font-weight:600;word-break:break-all}
+.code{font:800 18px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.05em;color:var(--lime);background:var(--ink);border-radius:12px;padding:10px 12px;border:3px solid var(--ink);box-shadow:none;text-align:left;display:block;width:100%;cursor:copy;word-break:break-all}
+.code:active:not(:disabled){transform:none;box-shadow:none}
+#adm{display:grid;gap:20px}
+@media(prefers-reduced-motion:reduce){.eq.on b{animation:none}}
 </style>
 </head>
 <body>
-<div class="glow" aria-hidden="true"><i></i><i></i><i></i></div>
 <audio id="bg" loop preload="auto"><source src="/1.mp3" type="audio/mpeg"><source src="/1.MP3" type="audio/mpeg"></audio>
 <div class="top">
   <button id="mu" class="ic" type="button" aria-label="Play music"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pl" d="M8 5v14l11-7z"/><path class="pa" d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button>
@@ -93,18 +114,23 @@ section{transition:opacity .3s}
   <div class="sp"></div>
   <button id="lo" class="ic pill" type="button" hidden>Logout</button>
 </div>
+
 <main>
 <header class="brand">
-  <svg viewBox="0 0 54 40" aria-hidden="true"><path d="M3 10l12 12L27 4l12 18 12-12-4 28H7z"/></svg>
+  <svg viewBox="0 0 54 46" aria-hidden="true"><path d="M4 12l12 12L27 5l11 19 12-12-4 29H8z" fill="#b8f23a" stroke="#121212" stroke-width="4" stroke-linejoin="round"/></svg>
   <h1>KING</h1><p>TASK · BY SIMO</p>
 </header>
 
 <section id="reg" class="card" hidden>
-  <h2>Create your account</h2>
+  <div class="seg" role="tablist">
+    <button type="button" id="tl" data-mode="login" role="tab">Login</button>
+    <button type="button" id="tr" data-mode="register" role="tab">Register</button>
+  </div>
   <form id="rf" autocomplete="off">
-    <label>Full name<input id="name" required maxlength="60"></label>
-    <label>WhatsApp number<input id="phone" type="tel" placeholder="+212..." required></label>
-    <button>Register</button>
+    <label>Full name<input id="name" required maxlength="60" autocapitalize="words"></label>
+    <label>WhatsApp number<input id="phone" type="tel" inputmode="tel" placeholder="+212..." required></label>
+    <button id="rb">Login</button>
+    <p class="hint" id="rh"></p>
     <div id="rmsg" class="msg err" role="status"></div>
   </form>
   <details>
@@ -115,9 +141,10 @@ section{transition:opacity .3s}
 
 <section id="task" class="card" hidden>
   <h2>KING TASK</h2>
-  <div id="st" class="st"></div>
+  <div id="st" class="st"><span class="dot"></span><div><b id="stt"></b><small id="sts"></small><div class="bar" id="stb" hidden><i id="stbi"></i></div></div></div>
+  <button id="retry" type="button" class="ghost" hidden>Retry</button>
   <form id="cf" autocomplete="off">
-    <label>Access code<input id="code" placeholder="KING-XXXX-XXXX" required></label>
+    <label>Access code<input id="code" placeholder="KING-XXXX-XXXX" required autocapitalize="characters"></label>
     <button>Activate code</button>
   </form>
   <form id="tf" autocomplete="on">
@@ -126,15 +153,20 @@ section{transition:opacity .3s}
     <button id="rk">Request King Rank</button>
     <button id="auton" type="button" class="ghost" hidden>AUTOMATICALLY TASK</button>
   </form>
-  <div id="au" class="msg" hidden>
-    <div id="aut"></div>
-    <button id="autoff" type="button" class="ghost">Turn off AUTOMATICALLY</button>
+  <div id="au" class="st ok" hidden>
+    <span class="dot"></span>
+    <div><b>AUTOMATICALLY: ON</b><small id="aut"></small><br><button id="autoff" type="button" class="ghost sm" style="margin-top:10px">Turn off AUTOMATICALLY</button></div>
   </div>
   <div id="msg" class="msg" role="status"></div>
   <a id="wa" class="btn wa" target="_blank" rel="noopener">Send request to admin on WhatsApp</a>
 </section>
 
 <section id="adm" hidden>
+  <div class="stats">
+    <div class="stat"><b id="s1">0</b><span>Users</span></div>
+    <div class="stat"><b id="s2">0</b><span>Active</span></div>
+    <div class="stat"><b id="s3">0</b><span>Codes</span></div>
+  </div>
   <div class="card">
     <h2>Generate codes</h2>
     <form id="gf">
@@ -144,22 +176,26 @@ section{transition:opacity .3s}
         <label>Max users<input id="gm" type="number" min="1" value="10"></label>
         <label>How many<input id="gc" type="number" min="1" max="50" value="1"></label>
       </div>
-      <label style="display:flex;gap:8px;align-items:center"><input id="ga" type="checkbox" style="width:auto"> Include AUTOMATICALLY</label>
+      <label style="display:flex;gap:10px;align-items:center;text-transform:none;letter-spacing:0;font-size:15px"><input id="ga" type="checkbox"> Include AUTOMATICALLY</label>
       <input id="gn" placeholder="Note (optional)">
       <button>Generate</button>
     </form>
     <pre id="new"></pre>
     <div id="gmsg" class="msg err"></div>
   </div>
-  <div class="card"><h2>Users</h2><div class="tbl"><table><thead><tr><th>ID</th><th>Name</th><th>Phone</th><th>IP</th><th>Status</th><th>Last seen</th><th></th></tr></thead><tbody id="ut"></tbody></table></div></div>
-  <div class="card"><h2>Codes</h2><div class="tbl"><table><thead><tr><th>Code</th><th>User</th><th>Days</th><th>Users</th><th>Duration</th><th></th></tr></thead><tbody id="ct"></tbody></table></div></div>
+  <div class="card">
+    <h2>Users</h2>
+    <input id="q" type="search" placeholder="Search name, phone, IP...">
+    <div class="list" id="ul"></div>
+  </div>
+  <div class="card"><h2>Codes</h2><div class="list" id="cl"></div></div>
 </section>
 </main>
 
 <script>
 const $ = (id) => document.getElementById(id);
 const WA = "212769356031";
-let T = localStorage.getItem("king_token"), ME = {}, AK = "";
+let T = localStorage.getItem("king_token"), ME = {}, AK = "", MODE = localStorage.getItem("king_has") ? "login" : "register";
 const CRED = "king_cred";
 const getCred = () => { try { return JSON.parse(localStorage.getItem(CRED)) || {}; } catch (e) { return {}; } };
 const saveCred = () => { try { localStorage.setItem(CRED, JSON.stringify({ e: $("email").value, p: $("password").value })); } catch (e) {} };
@@ -172,115 +208,163 @@ async function api(body, hdr = {}) {
   } catch (e) { return { ok: false, message: "Connection error. Try again." }; }
 }
 const adm = (body) => api(body, { "x-admin-key": AK });
+// كيمنع الضغط جوج مرات (كان كيصاوب حسابات مكررة)
+async function busy(btn, fn) {
+  if (btn.disabled) return;
+  btn.disabled = true;
+  try { return await fn(); } finally { btn.disabled = false; }
+}
+const left = (ms) => {
+  const m = Math.max(0, Math.floor(ms / 60000)), d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60);
+  return d ? `${d}d ${h}h left` : h ? `${h}h ${m % 60}m left` : `${m}m left`;
+};
+const setSt = (cls, title, sub, pct) => {
+  $("st").className = "st " + cls; $("stt").textContent = title; $("sts").textContent = sub || "";
+  $("stb").hidden = pct == null; if (pct != null) $("stbi").style.width = pct + "%";
+};
+
+/* ===== Login / Register tabs ===== */
+function setMode(m) {
+  MODE = m;
+  $("tl").classList.toggle("on", m === "login"); $("tr").classList.toggle("on", m === "register");
+  $("tl").setAttribute("aria-selected", m === "login"); $("tr").setAttribute("aria-selected", m === "register");
+  $("rb").textContent = m === "login" ? "Login" : "Create account";
+  $("rh").textContent = m === "login" ? "Already have an account? Enter the same name and number you registered with." : "New here? Create your account once, then use Login next time.";
+  $("rmsg").textContent = "";
+}
+$("tl").onclick = () => setMode("login");
+$("tr").onclick = () => setMode("register");
 
 function paint(d) {
   show("task");
   ME = { id: d.id, name: d.name };
   const on = !!d.autoOn;
   const blocked = d.state === "blocked", active = d.state === "active";
-  $("st").textContent = blocked
-    ? `Access stopped: ${d.reason}. Send a request to the admin to get a new registration token.`
-    : active
-    ? `Active${d.expire ? " · until " + new Date(d.expire).toLocaleDateString() : ""}`
-    : "Registered. Send a request to the admin to get your access code, then enter it below.";
-  $("st").className = "st " + (blocked ? "err" : active ? "ok" : "");
+  $("retry").hidden = true;
+  if (blocked) setSt("err", "Access stopped", `${d.reason}. Send a request to the admin.`);
+  else if (active) {
+    const total = (d.days || 0) * 86400000, rem = d.expire - Date.now();
+    setSt("ok", "Active", `${left(rem)} · until ${new Date(d.expire).toLocaleDateString()}`, total ? Math.min(100, Math.max(3, (rem / total) * 100)) : null);
+  } else setSt("", "Registered", "Send a request to the admin to get your access code, then enter it below.");
   $("cf").hidden = blocked || active;
   $("tf").hidden = !(active || on);
   $("email").disabled = on; $("password").disabled = on;
   const sv = getCred();
   $("email").value = on ? d.autoEmail : (sv.e || ""); $("password").value = on ? "••••••••" : (sv.p || "");
-  $("email").style.opacity = $("password").style.opacity = on ? ".5" : "1";
   $("rk").hidden = on; $("auton").hidden = on || !d.canAuto;
   $("au").hidden = !on;
-  $("aut").textContent = on ? `AUTOMATICALLY: ON${active ? "" : " (paused until you enter a new code)"} · ${d.autoLast || ""}` : "";
+  $("aut").textContent = on ? `${active ? "Runs every night at 00:01" : "Paused until you enter a new code"}${d.autoLast ? " · last: " + d.autoLast : ""}` : "";
   $("wa").href = `https://wa.me/${WA}?text=` + encodeURIComponent(`KING TASK — token request\nName: ${ME.name}\nID: ${ME.id}\n` + (blocked ? `Reason: ${d.reason}` : "Please send me an access code."));
 }
 
 async function boot() {
-  if (!T) return show("reg");
+  if (!T) { setMode(MODE); return show("reg"); }
   const d = await api({ action: "me" });
-  if (d.state === "register") { localStorage.removeItem("king_token"); T = null; return show("reg"); }
+  if (d.state === "register") { localStorage.removeItem("king_token"); T = null; setMode(MODE); return show("reg"); }
+  if (d.state === "vpn") {
+    show("task"); setSt("err", "VPN detected", d.message);
+    ["cf", "tf", "au"].forEach((x) => ($(x).hidden = true)); $("retry").hidden = false; return;
+  }
   if (d.state) return paint(d);
-  show("task"); $("st").textContent = d.message || "Error"; $("st").className = "st err";
+  show("task"); setSt("err", "Error", d.message || "Try again.");
 }
+$("retry").onclick = boot;
 
-$("rf").onsubmit = async (e) => {
-  e.preventDefault();
-  const d = await api({ action: "register", name: $("name").value, phone: $("phone").value });
-  if (!d.ok) { $("rmsg").textContent = d.message; return; }
-  T = d.token; localStorage.setItem("king_token", T); boot();
-};
+$("rf").onsubmit = (e) => { e.preventDefault(); return busy($("rb"), async () => {
+  $("rmsg").className = "msg"; $("rmsg").textContent = "Please wait...";
+  const d = await api({ action: MODE, name: $("name").value, phone: $("phone").value });
+  if (!d.ok) { $("rmsg").className = "msg err"; $("rmsg").textContent = d.message; return; }
+  T = d.token; localStorage.setItem("king_token", T); localStorage.setItem("king_has", "1"); boot();
+}); };
 
-$("cf").onsubmit = async (e) => {
-  e.preventDefault();
+$("cf").onsubmit = (e) => { e.preventDefault(); return busy(e.submitter || $("cf").querySelector("button"), async () => {
   const d = await api({ action: "redeem", code: $("code").value });
   $("msg").className = "msg err"; $("msg").textContent = d.ok ? "" : d.message;
   if (d.ok || d.state) boot();
-};
+}); };
 
-$("tf").onsubmit = async (e) => {
-  e.preventDefault();
+$("tf").onsubmit = (e) => { e.preventDefault(); return busy($("rk"), async () => {
   const m = $("msg"); m.className = "msg"; m.textContent = "Processing...";
   const d = await api({ action: "king", email: $("email").value, password: $("password").value });
   m.className = "msg " + (d.ok ? "ok" : "err"); m.textContent = d.message || "";
   if (d.ok) saveCred();
   if (d.ok || d.state) setTimeout(boot, 1200);
-};
+}); };
 
-$("auton").onclick = async () => {
+$("auton").onclick = () => busy($("auton"), async () => {
   const m = $("msg"); m.className = "msg"; m.textContent = "Processing...";
   const d = await api({ action: "auto_on", email: $("email").value, password: $("password").value });
   m.className = "msg " + (d.ok ? "ok" : "err"); m.textContent = d.message || "";
   if (d.ok) saveCred();
   if (d.ok || d.state) setTimeout(boot, 1200);
-};
-$("autoff").onclick = async () => { await api({ action: "auto_off" }); $("msg").textContent = ""; boot(); };
+});
+$("autoff").onclick = () => busy($("autoff"), async () => { await api({ action: "auto_off" }); $("msg").textContent = ""; boot(); });
 
-// ===== Admin =====
+/* ===== Admin ===== */
 const h = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); kids.forEach((k) => e.append(k)); return e; };
-const td = (tr, v) => { const c = h("td"); if (v instanceof Node) c.append(v); else c.textContent = v ?? ""; tr.append(c); };
 const fmt = (t) => (t ? new Date(Number(t)).toLocaleString() : "-");
+const bd = (text, cls = "") => h("span", { className: "bd " + cls, textContent: text });
+let USERS = [];
+
+function renderUsers() {
+  const q = $("q").value.trim().toLowerCase();
+  const list = USERS.filter((u) => !q || `${u.id} ${u.name} ${u.phone} ${u.ip || ""}`.toLowerCase().includes(q));
+  $("ul").replaceChildren(...list.map((u) => {
+    const badges = h("div", { className: "badges" });
+    if (u.blocked) badges.append(bd("Blocked", "err"));
+    else if (u.active_until) badges.append(bd("Active · " + left(Number(u.active_until) - Date.now()), "ok"));
+    else badges.append(bd("No code"));
+    if (u.auto_on) badges.append(bd("AUTO", "cy"));
+    const wa = h("a", { className: "btn sm ghost", textContent: "WhatsApp", target: "_blank", rel: "noopener", href: "https://wa.me/" + u.phone.replace(/\D/g, "") });
+    const tg = h("button", { className: "sm " + (u.blocked ? "ghost" : "dng"), textContent: u.blocked ? "Unblock" : "Block", onclick: (e) => busy(e.target, async () => { await adm({ action: "a_user", id: u.id, op: u.blocked ? "unblock" : "block" }); refresh(); }) });
+    const dl = h("button", { className: "sm dng", textContent: "Delete", onclick: (e) => busy(e.target, async () => { if (confirm("Delete " + u.name + "?")) { await adm({ action: "a_user", id: u.id, op: "delete" }); refresh(); } }) });
+    return h("div", { className: "item" },
+      h("div", { className: "who" }, h("div", { className: "av", textContent: (u.name || "?").trim().charAt(0).toUpperCase() }),
+        h("div", {}, h("strong", { textContent: u.name }), h("small", { textContent: `#${u.id} · ${u.phone}` }))),
+      badges,
+      h("div", { className: "meta", textContent: `IP ${u.ip || "-"} · seen ${fmt(u.last_seen)}${u.blocked && u.reason ? " · " + u.reason : ""}` }),
+      h("div", { className: "row" }, wa, tg, dl));
+  }));
+}
 
 async function refresh() {
   const d = await adm({ action: "a_list" });
   if (!d.ok) { $("amsg").textContent = d.message; return false; }
   show("adm");
+  USERS = d.users;
+  $("s1").textContent = d.users.length;
+  $("s2").textContent = d.users.filter((u) => u.active_until).length;
+  $("s3").textContent = d.codes.length;
   $("gu").replaceChildren(h("option", { value: "", textContent: "Any user (first to redeem)" }), ...d.users.map((u) => h("option", { value: u.id, textContent: `#${u.id} ${u.name}` })));
-  $("ut").replaceChildren(...d.users.map((u) => {
-    const tr = h("tr");
-    [u.id, u.name, u.phone, u.ip || "-", u.blocked ? "Blocked: " + u.reason : "OK", fmt(u.last_seen)].forEach((v) => td(tr, v));
-    const wa = h("a", { className: "btn sm ghost", textContent: "WhatsApp", target: "_blank", rel: "noopener", href: "https://wa.me/" + u.phone.replace(/\D/g, "") });
-    const tg = h("button", { className: "sm " + (u.blocked ? "" : "dng"), textContent: u.blocked ? "Unblock" : "Block", onclick: async () => { await adm({ action: "a_user", id: u.id, op: u.blocked ? "unblock" : "block" }); refresh(); } });
-    const dl = h("button", { className: "sm dng", textContent: "Delete", onclick: async () => { if (confirm("Delete " + u.name + "?")) { await adm({ action: "a_user", id: u.id, op: "delete" }); refresh(); } } });
-    td(tr, h("div", { className: "row" }, wa, tg, dl));
-    return tr;
-  }));
-  $("ct").replaceChildren(...d.codes.map((c) => {
-    const tr = h("tr");
-    [c.code, c.uname || "-", c.days, `${c.uses}/${c.max_uses}`, c.auto ? "AUTO" : "per user"].forEach((v) => td(tr, v));
-    td(tr, h("button", { className: "sm dng", textContent: "Delete", onclick: async () => { await adm({ action: "a_code_del", code: c.code }); refresh(); } }));
-    return tr;
+  renderUsers();
+  $("cl").replaceChildren(...d.codes.map((c) => {
+    const badges = h("div", { className: "badges" }, bd(`${c.uses}/${c.max_uses} users`, c.uses >= c.max_uses ? "err" : "ok"), bd(`${c.days} days`, "gd"));
+    if (c.auto) badges.append(bd("AUTO", "cy"));
+    if (c.uname) badges.append(bd("For " + c.uname));
+    const code = h("button", { className: "code", type: "button", textContent: c.code, title: "Tap to copy", onclick: async (e) => { try { await navigator.clipboard.writeText(c.code); const t = e.target.textContent; e.target.textContent = "Copied ✓"; setTimeout(() => (e.target.textContent = t), 900); } catch (x) {} } });
+    return h("div", { className: "item" }, code, badges,
+      c.note ? h("div", { className: "meta", textContent: c.note }) : "",
+      h("div", { className: "row" }, h("button", { className: "sm dng", textContent: "Delete", onclick: (e) => busy(e.target, async () => { await adm({ action: "a_code_del", code: c.code }); refresh(); }) })));
   }));
   return true;
 }
-
+$("q").oninput = renderUsers;
 $("af").onsubmit = async (e) => { e.preventDefault(); AK = $("ak").value; $("amsg").textContent = ""; await refresh(); };
 
-$("gf").onsubmit = async (e) => {
-  e.preventDefault();
+$("gf").onsubmit = (e) => { e.preventDefault(); return busy(e.submitter || $("gf").querySelector("button"), async () => {
   const d = await adm({ action: "a_gen", user_id: $("gu").value, days: $("gd").value, max_uses: $("gm").value, count: $("gc").value, auto: $("ga").checked, note: $("gn").value });
   $("gmsg").textContent = d.ok ? "" : d.message;
   if (d.ok) { $("new").textContent = d.codes.join("\n"); refresh(); }
-};
+}); };
 
 $("lo").onclick = () => {
   if (!$("adm").hidden) { AK = ""; $("ak").value = ""; $("amsg").textContent = ""; return show("reg"); }
   localStorage.removeItem("king_token"); localStorage.removeItem(CRED);
-  T = null; ME = {}; $("msg").textContent = ""; $("rmsg").textContent = "";
+  T = null; ME = {}; $("msg").textContent = ""; setMode("login");
   show("reg");
 };
 
-// ===== Music =====
+/* ===== Music ===== */
 const au = $("bg");
 let want = localStorage.getItem("king_music") !== "off";
 const paintMusic = () => {
