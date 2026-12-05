@@ -71,11 +71,16 @@ pre{margin:0;white-space:pre-wrap;color:var(--gold);font-size:15px}
     <label>Access code<input id="code" placeholder="KING-XXXX-XXXX" required></label>
     <button>Activate code</button>
   </form>
-  <form id="tf" autocomplete="off">
-    <label>Email<input id="email" type="email" required></label>
-    <label>Password<input id="password" type="password" required></label>
-    <button>Request King Rank</button>
+  <form id="tf" autocomplete="on">
+    <label>Email<input id="email" name="email" type="email" autocomplete="username" required></label>
+    <label>Password<input id="password" name="password" type="password" autocomplete="current-password" required></label>
+    <button id="rk">Request King Rank</button>
+    <button id="auton" type="button" class="ghost" hidden>AUTOMATICALLY TASK</button>
   </form>
+  <div id="au" class="msg" hidden>
+    <div id="aut"></div>
+    <button id="autoff" type="button" class="ghost">Turn off AUTOMATICALLY</button>
+  </div>
   <div id="msg" class="msg" role="status"></div>
   <a id="wa" class="btn wa" target="_blank" rel="noopener">Send request to admin on WhatsApp</a>
 </section>
@@ -90,6 +95,7 @@ pre{margin:0;white-space:pre-wrap;color:var(--gold);font-size:15px}
         <label>Max users<input id="gm" type="number" min="1" value="10"></label>
         <label>How many<input id="gc" type="number" min="1" max="50" value="1"></label>
       </div>
+      <label style="display:flex;gap:8px;align-items:center"><input id="ga" type="checkbox" style="width:auto"> Include AUTOMATICALLY</label>
       <input id="gn" placeholder="Note (optional)">
       <button>Generate</button>
     </form>
@@ -105,6 +111,9 @@ pre{margin:0;white-space:pre-wrap;color:var(--gold);font-size:15px}
 const $ = (id) => document.getElementById(id);
 const WA = "212769356031";
 let T = localStorage.getItem("king_token"), ME = {}, AK = "";
+const CRED = "king_cred";
+const getCred = () => { try { return JSON.parse(localStorage.getItem(CRED)) || {}; } catch (e) { return {}; } };
+const saveCred = () => { try { localStorage.setItem(CRED, JSON.stringify({ e: $("email").value, p: $("password").value })); } catch (e) {} };
 const show = (id) => ["reg", "task", "adm"].forEach((s) => ($(s).hidden = s !== id));
 
 async function api(body, hdr = {}) {
@@ -118,6 +127,7 @@ const adm = (body) => api(body, { "x-admin-key": AK });
 function paint(d) {
   show("task");
   ME = { id: d.id, name: d.name };
+  const on = !!d.autoOn;
   const blocked = d.state === "blocked", active = d.state === "active";
   $("st").textContent = blocked
     ? `Access stopped: ${d.reason}. Send a request to the admin to get a new registration token.`
@@ -126,7 +136,14 @@ function paint(d) {
     : "Registered. Send a request to the admin to get your access code, then enter it below.";
   $("st").className = "st " + (blocked ? "err" : active ? "ok" : "");
   $("cf").hidden = blocked || active;
-  $("tf").hidden = !active;
+  $("tf").hidden = !(active || on);
+  $("email").disabled = on; $("password").disabled = on;
+  const sv = getCred();
+  $("email").value = on ? d.autoEmail : (sv.e || ""); $("password").value = on ? "••••••••" : (sv.p || "");
+  $("email").style.opacity = $("password").style.opacity = on ? ".5" : "1";
+  $("rk").hidden = on; $("auton").hidden = on || !d.canAuto;
+  $("au").hidden = !on;
+  $("aut").textContent = on ? `AUTOMATICALLY: ON${active ? "" : " (paused until you enter a new code)"} · ${d.autoLast || ""}` : "";
   $("wa").href = `https://wa.me/${WA}?text=` + encodeURIComponent(`KING TASK — token request\nName: ${ME.name}\nID: ${ME.id}\n` + (blocked ? `Reason: ${d.reason}` : "Please send me an access code."));
 }
 
@@ -157,9 +174,18 @@ $("tf").onsubmit = async (e) => {
   const m = $("msg"); m.className = "msg"; m.textContent = "Processing...";
   const d = await api({ action: "king", email: $("email").value, password: $("password").value });
   m.className = "msg " + (d.ok ? "ok" : "err"); m.textContent = d.message || "";
-  $("password").value = "";
+  if (d.ok) saveCred();
   if (d.ok || d.state) setTimeout(boot, 1200);
 };
+
+$("auton").onclick = async () => {
+  const m = $("msg"); m.className = "msg"; m.textContent = "Processing...";
+  const d = await api({ action: "auto_on", email: $("email").value, password: $("password").value });
+  m.className = "msg " + (d.ok ? "ok" : "err"); m.textContent = d.message || "";
+  if (d.ok) saveCred();
+  if (d.ok || d.state) setTimeout(boot, 1200);
+};
+$("autoff").onclick = async () => { await api({ action: "auto_off" }); $("msg").textContent = ""; boot(); };
 
 // ===== Admin =====
 const h = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); kids.forEach((k) => e.append(k)); return e; };
@@ -182,7 +208,7 @@ async function refresh() {
   }));
   $("ct").replaceChildren(...d.codes.map((c) => {
     const tr = h("tr");
-    [c.code, c.uname || "-", c.days, `${c.uses}/${c.max_uses}`, "per user"].forEach((v) => td(tr, v));
+    [c.code, c.uname || "-", c.days, `${c.uses}/${c.max_uses}`, c.auto ? "AUTO" : "per user"].forEach((v) => td(tr, v));
     td(tr, h("button", { className: "sm dng", textContent: "Delete", onclick: async () => { await adm({ action: "a_code_del", code: c.code }); refresh(); } }));
     return tr;
   }));
@@ -193,7 +219,7 @@ $("af").onsubmit = async (e) => { e.preventDefault(); AK = $("ak").value; $("ams
 
 $("gf").onsubmit = async (e) => {
   e.preventDefault();
-  const d = await adm({ action: "a_gen", user_id: $("gu").value, days: $("gd").value, max_uses: $("gm").value, count: $("gc").value, note: $("gn").value });
+  const d = await adm({ action: "a_gen", user_id: $("gu").value, days: $("gd").value, max_uses: $("gm").value, count: $("gc").value, auto: $("ga").checked, note: $("gn").value });
   $("gmsg").textContent = d.ok ? "" : d.message;
   if (d.ok) { $("new").textContent = d.codes.join("\n"); refresh(); }
 };
