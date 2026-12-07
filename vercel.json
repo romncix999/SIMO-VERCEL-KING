@@ -2,7 +2,7 @@
   "cleanUrls": true,
   "functions": { "api/app.js": { "maxDuration": 60 }, "api/cron.js": { "maxDuration": 60 } },
   "crons": [
-    { "path": "/api/cron", "schedule": "1 23 * * *" },
-    { "path": "/api/cron", "schedule": "31 23 * * *" }
+    { "path": "/api/cron", "schedule": "33 23 * * *" },
+    { "path": "/api/cron", "schedule": "33 0 * * *" }
   ]
 }
