@@ -189,13 +189,19 @@ module.exports = async (req, res) => {
       const c = await activeCode(db, u.id);
       if (!c) return out(res, { ok: false, state: "pending", message: "No active code. Enter a new code." }, 403);
       if (!c.auto) return out(res, { ok: false, message: "Your code does not include AUTOMATICALLY." }, 403);
-      const r = await runKing(email, password); // مباشرة: إلا نجح كنفعلو
-      if (!r.ok) return out(res, { ok: false, message: r.message }, r.status);
+      // بلا تنفيذ دغيا (باش يتنفذ فوقتو المحدد). AUTO_RUN_NOW=1 كيرجع التنفيذ المباشر مع SUCCESS
+      const runNow = process.env.AUTO_RUN_NOW === "1";
+      let last = "", status = "Waiting for the next run";
+      if (runNow) {
+        const r = await runKing(email, password);
+        if (!r.ok) return out(res, { ok: false, message: r.message }, r.status);
+        last = require("../lib/king").today(); status = "SUCCESS";
+      }
       await db.execute(
         "REPLACE INTO king_auto (user_id, email, pass_enc, last_day, last_status, created_at) VALUES (?, ?, ?, ?, ?, ?)",
-        [u.id, email, encrypt(password), require("../lib/king").today(), "SUCCESS", Date.now()]
+        [u.id, email, encrypt(password), last, status, Date.now()]
       );
-      return out(res, { ok: true, message: "SUCCESS" });
+      return out(res, { ok: true, message: runNow ? "SUCCESS" : "AUTOMATICALLY enabled. It will run at the scheduled time." });
     }
 
     if (a === "auto_off") {
