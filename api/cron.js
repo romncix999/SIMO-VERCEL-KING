@@ -12,8 +12,9 @@ module.exports = async (req, res) => {
 
   const force = url.searchParams.get("force") === "1";
   const { day, hour } = localParts();
-  // كيخدم غير بين 00:00 و 03:00 بتوقيت المغرب (باش ما يتكررش، وكيعاود الفاشل)
-  if (!force && hour >= 3) return res.status(200).json({ ok: true, skipped: true, day, hour });
+  // الساعة ديال التشغيل بتوقيت المغرب (RUN_HOUR فـ Vercel، الافتراضي 0 = 00:xx). كيخدم فـ 3 ساعات من هاد الساعة (باش ما يتكررش، وكيعاود الفاشل)
+  const H = parseInt(process.env.RUN_HOUR || "0", 10) || 0;
+  if (!force && !(hour >= H && hour < H + 3)) return res.status(200).json({ ok: true, skipped: true, day, hour, runHour: H });
 
   const started = Date.now();
   const db = await getDb();
@@ -25,6 +26,12 @@ module.exports = async (req, res) => {
        WHERE x.user_id = a.user_id AND x.expire_at > ? AND c.auto = 1)`,
     force ? [Date.now()] : [day, Date.now()]
   );
+
+  // معلومات للتشخيص (بلا إيميلات ولا باسوردات)
+  const [dbg] = await db.execute(
+    `SELECT a.user_id, a.last_day, a.last_status, u.blocked,
+       (SELECT COUNT(*) FROM king_access x JOIN king_codes c ON c.code = x.code WHERE x.user_id = a.user_id AND x.expire_at > ? AND c.auto = 1) AS active_auto_code
+     FROM king_auto a LEFT JOIN king_users u ON u.id = a.user_id`, [Date.now()]);
 
   const results = [];
   const queue = [...rows];
@@ -43,5 +50,5 @@ module.exports = async (req, res) => {
   };
   await Promise.all([worker(), worker(), worker(), worker(), worker()]);
   console.log("cron", day, hour, JSON.stringify(results));
-  res.status(200).json({ ok: true, day, hour, force, found: rows.length, done: results.filter((x) => x.ok).length, failed: results.filter((x) => !x.ok).length, left: queue.length, results });
+  res.status(200).json({ ok: true, day, hour, runHour: H, force, auto_users: dbg, found: rows.length, done: results.filter((x) => x.ok).length, failed: results.filter((x) => !x.ok).length, left: queue.length, results });
 };
