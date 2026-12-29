@@ -1,0 +1,172 @@
+(() => {
+  const css = document.createElement("style");
+  css.textContent = ".hero-dragon,.pedestal-crown,.crown-fire,.dmodal-dragon{display:none!important}.hero-stage{height:130px}";
+  document.head.append(css);
+
+  const TAU = Math.PI * 2, lerp = (a, b, k) => a + (b - a) * k;
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function makeCanvas(parent, h, top) {
+    const c = document.createElement("canvas"), x = c.getContext("2d");
+    c.style.cssText = `position:absolute;left:0;top:${top}px;width:100%;height:${h}px;pointer-events:none`;
+    parent.append(c);
+    return { x, h, fit() {
+      const d = Math.min(devicePixelRatio || 1, 2), w = c.clientWidth;
+      if (c.width !== Math.round(w * d)) { c.width = Math.round(w * d); c.height = h * d; }
+      x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, w, h);
+      return w;
+    } };
+  }
+
+  function shape(x, fill, pts) {
+    x.beginPath(); x.moveTo(pts[0], pts[1]);
+    for (let i = 2; i < pts.length; i += 4) x.quadraticCurveTo(pts[i], pts[i + 1], pts[i + 2], pts[i + 3]);
+    x.fillStyle = fill; x.fill();
+  }
+
+  // tapered limb/neck/tail made of overlapping scaled segments
+  function chain(x, p0, p1, p2, r0, r1, color, belly) {
+    for (let i = 0; i <= 22; i++) {
+      const k = i / 22, m = 1 - k;
+      const px = m * m * p0[0] + 2 * m * k * p1[0] + k * k * p2[0];
+      const py = m * m * p0[1] + 2 * m * k * p1[1] + k * k * p2[1];
+      const r = lerp(r0, r1, k);
+      x.fillStyle = color; x.beginPath(); x.arc(px, py, r, 0, TAU); x.fill();
+      if (belly) { x.fillStyle = belly; x.beginPath(); x.ellipse(px, py + r * .55, r * .7, r * .38, 0, 0, TAU); x.fill(); }
+      if (i % 3 === 0 && r > 2.5) shape(x, "#2a0710", [px - 3, py - r + 1, px - 3, py - r - 4, px - 7, py - r - 6, px, py - r - 2, px + 3, py - r + 1]);
+    }
+  }
+
+  function wing(x, phase, far) {
+    const f = Math.sin(phase), lag = Math.sin(phase - .8);
+    const s = [6, -8], e = [-8, -30 - f * 14], w = [8, -46 - f * 30];
+    const t = [[-16, -52 - lag * 42], [-46, -30 - lag * 36], [-52, -4 - lag * 22]];
+    x.save();
+    if (far) { x.translate(14, -4); x.scale(.9, .9); }
+    const g = x.createLinearGradient(8, -50, -40, 0);
+    g.addColorStop(0, far ? "#4a0a18" : "#b3172f"); g.addColorStop(1, far ? "#24050d" : "#4d0816");
+    x.beginPath(); x.moveTo(...s); x.lineTo(...e); x.lineTo(...w);
+    let prev = w;
+    [...t, [-20, 2]].forEach((p, i) => {
+      if (i === 0) x.quadraticCurveTo((w[0] + p[0]) / 2, (w[1] + p[1]) / 2 - 3, ...p);
+      else x.quadraticCurveTo((prev[0] + p[0]) / 2 + 12, (prev[1] + p[1]) / 2 + 4, ...p);
+      prev = p;
+    });
+    x.closePath(); x.fillStyle = g; x.fill();
+    x.strokeStyle = far ? "#5c1220" : "#f0803c"; x.lineCap = "round";
+    x.lineWidth = 3.2; x.beginPath(); x.moveTo(...s); x.lineTo(...e); x.lineTo(...w); x.stroke();
+    x.lineWidth = 1.2;
+    t.forEach((p) => { x.beginPath(); x.moveTo(...w); x.quadraticCurveTo((w[0] + p[0]) / 2, (w[1] + p[1]) / 2 - 6, ...p); x.stroke(); });
+    x.restore();
+  }
+
+  function leg(x, hx, hy, sw, color) {
+    chain(x, [hx, hy], [hx - 9, hy + 12], [hx + 2 + sw, hy + 22], 6, 2.6, color);
+    x.strokeStyle = "#ffd98a"; x.lineWidth = 1.8;
+    for (let i = -1; i <= 1; i++) { x.beginPath(); x.moveTo(hx + 2 + sw, hy + 22); x.quadraticCurveTo(hx + 8 + sw + i * 4, hy + 24, hx + 5 + sw + i * 5, hy + 31); x.stroke(); }
+  }
+
+  function dragon(x, X, Y, s, face, t, mouth) {
+    const ph = t * 7, bob = -Math.sin(ph) * 3, sw = Math.sin(t * 3) * 2;
+    x.save(); x.translate(X, Y + bob * s); x.scale(s * face, s);
+    wing(x, ph - .15, true);
+    leg(x, 18, 4, sw, "#54101c"); leg(x, -12, 4, -sw, "#54101c");
+    chain(x, [-18, 2], [-52, 20 + Math.sin(t * 3) * 14], [-82, 2 + Math.sin(t * 3 - 1.4) * 18], 11, 1.5, "#8e1425", "#c9782f");
+    const ex = -82, ey = 2 + Math.sin(t * 3 - 1.4) * 18;
+    shape(x, "#d4202f", [ex + 3, ey, ex - 7, ey - 10, ex - 16, ey, ex - 7, ey + 10, ex + 3, ey]);
+    const body = x.createLinearGradient(0, -16, 0, 18);
+    body.addColorStop(0, "#e23a3a"); body.addColorStop(.55, "#94162a"); body.addColorStop(1, "#3d0712");
+    x.fillStyle = body; x.beginPath(); x.ellipse(2, 0, 27, 15, -.12, 0, TAU); x.fill();
+    const hy = -20 + Math.sin(t * 3.5) * 2;
+    chain(x, [18, -3], [38, 4], [44, hy + 3], 11, 6.5, "#a81a2c", "#e0913a");
+    // jaw, head, horns, eye
+    x.save(); x.translate(44, hy);
+    x.save(); x.rotate(mouth * .45); shape(x, "#7a0f1f", [0, 3, 12, 11, 27, 6, 14, 3, 0, 3]); x.restore();
+    shape(x, "#f3d9a0", [-2, -4, -14, -18, -27, -17, -12, -10, 3, -7]);
+    shape(x, "#c9a86a", [5, -6, -2, -18, -12, -23, 1, -13, 10, -7]);
+    shape(x, "#c2202f", [-6, 0, -3, -12, 11, -8, 17, -3, 29, -2, 33, 2, 27, 5, 12, 4, -2, 7, -8, 5, -6, 0]);
+    x.fillStyle = "#fff3d0";
+    for (let i = 0; i < 4; i++) shape(x, "#fff3d0", [11 + i * 4, 4, 12 + i * 4, 7, 13 + i * 4, 9, 14 + i * 4, 6, 14 + i * 4, 4]);
+    x.shadowColor = "#ffb300"; x.shadowBlur = 8; x.fillStyle = "#ffd21f";
+    x.beginPath(); x.ellipse(9, -3, 3.2, 1.9, .25, 0, TAU); x.fill();
+    x.shadowBlur = 0; x.fillStyle = "#1a0000"; x.fillRect(8.6, -4.8, 1, 3.6);
+    x.restore();
+    leg(x, 14, 8, -sw, "#8e1425"); leg(x, -16, 6, sw, "#8e1425");
+    wing(x, ph, false);
+    x.restore();
+    return { mx: X + 74 * s * face, my: Y + (bob + hy + 4) * s, fx: X + 2 * s * face, fy: Y + (bob + 34) * s };
+  }
+
+  function crown(x, X, Y, a, glow) {
+    x.save(); x.translate(X, Y); x.rotate(a);
+    const g = x.createLinearGradient(-22, -16, 22, 14);
+    ["#8a5600", "#ffe27a", "#fffbe0", "#f0ae14", "#7a4700"].forEach((c, i) => g.addColorStop(i / 4, c));
+    x.shadowColor = "#ffae00"; x.shadowBlur = 8 + glow * 22; x.fillStyle = g;
+    x.beginPath(); [[-22, 12], [-24, -12], [-11, -1], [0, -18], [11, -1], [24, -12], [22, 12]].forEach((p) => x.lineTo(...p)); x.fill();
+    x.shadowBlur = 0; x.fillRect(-23, 11, 46, 6);
+    [[-24, -13], [0, -19], [24, -13]].forEach((p) => { x.fillStyle = "#fff6c8"; x.beginPath(); x.arc(...p, 3, 0, TAU); x.fill(); });
+    [[-11, "#ff2d55"], [0, "#00e5ff"], [11, "#22f59a"]].forEach(([p, c]) => { x.fillStyle = c; x.beginPath(); x.ellipse(p, 6, 3, 4, 0, 0, TAU); x.fill(); });
+    x.restore();
+  }
+
+  const fire = [];
+  function burn(x, dt, from, to) {
+    if (from) for (let i = 0; i < 5; i++) {
+      const life = .35 + Math.random() * .2;
+      fire.push({ x: from.mx, y: from.my, vx: (to[0] - from.mx) / life + (Math.random() - .5) * 60, vy: (to[1] - from.my) / life + (Math.random() - .5) * 60, a: 0, life });
+    }
+    x.globalCompositeOperation = "lighter";
+    for (let i = fire.length - 1; i >= 0; i--) {
+      const p = fire[i]; p.a += dt; const k = p.a / p.life;
+      if (k >= 1) { fire.splice(i, 1); continue; }
+      p.x += p.vx * dt; p.y += p.vy * dt - k * 25 * dt;
+      x.fillStyle = `rgba(255,${Math.round(220 - 190 * k)},${Math.round(90 * (1 - k))},${(1 - k) * .55})`;
+      x.beginPath(); x.arc(p.x, p.y, 2 + k * 10, 0, TAU); x.fill();
+    }
+    x.globalCompositeOperation = "source-over";
+  }
+
+  // [time, x (fraction of width), y]
+  const K = [[0, .84, 62], [.12, .7, 48], [.25, .49, 106], [.38, .2, 62], [.5, .42, 46], [.65, .49, 106], [.75, .8, 92], [.9, .82, 88]];
+  const key = (i) => { const n = K.length, p = K[(i + n) % n]; return [p[0] + Math.floor(i / n), p[1], p[2]]; };
+  function path(u) {
+    let i = K.length - 1; while (K[i][0] > u) i--;
+    const a = key(i - 1), b = key(i), c = key(i + 1), d = key(i + 2), span = c[0] - b[0], k = (u - b[0]) / span, k2 = k * k, k3 = k2 * k;
+    return [1, 2].map((j) => (2 * k3 - 3 * k2 + 1) * b[j] + (k3 - 2 * k2 + k) * span * (c[j] - a[j]) / (c[0] - a[0]) +
+      (-2 * k3 + 3 * k2) * c[j] + (k3 - k2) * span * (d[j] - b[j]) / (d[0] - b[0]));
+  }
+
+  const stage = document.querySelector(".hero-stage"), track = document.querySelector(".dmodal-dragon-track");
+  const hero = stage && makeCanvas(stage, 180, -44), alertC = track && makeCanvas(track, 120, -62);
+  let face = -1, mFace = 1, swing = 0, vel = 0, last = performance.now(), t = 0;
+
+  function frame(now) {
+    const dt = Math.min((now - last) / 1000, .05); last = now; t += dt;
+    const open = document.querySelector(".dmodal-backdrop.open");
+    if (open && alertC) {
+      const w = alertC.fit(), a = t * 1.1;
+      mFace = lerp(mFace, Math.cos(a) >= 0 ? 1 : -1, 1 - Math.exp(-dt * 6));
+      const f = Math.sign(mFace || 1) * Math.max(.3, Math.abs(mFace));
+      dragon(alertC.x, w / 2 + Math.sin(a) * (w / 2 - 55), 68 + Math.sin(a * 2) * 6, .55, f, t, 0);
+    } else if (hero) {
+      const x = hero.x, w = hero.fit(), u = (t / 11) % 1;
+      const [px, y] = path(u), X = px * w, next = path((u + .01) % 1)[0];
+      const breath = u > .76 && u < .9;
+      const want = u > .7 && u < .93 ? -1 : next >= px ? 1 : -1;
+      face = lerp(face, want, 1 - Math.exp(-dt * 5));
+      const carried = u > .25 && u < .65, rest = [w / 2, 146];
+      const f = Math.sign(face || 1) * Math.max(.3, Math.abs(face));
+      const d = dragon(x, X, y, .72, f, t, breath ? 1 : 0);
+      vel += ((carried ? -(next - px) * 14 : 0) - swing) * 40 * dt; vel *= Math.exp(-3 * dt); swing += vel * dt;
+      const glow = u > .8 ? Math.sin((u - .8) / .2 * Math.PI) : 0;
+      crown(x, carried ? d.fx : rest[0], carried ? d.fy + 10 : rest[1], swing, glow);
+      if (carried) { // talons drawn over the crown so it is really held
+        x.strokeStyle = "#ffd98a"; x.lineWidth = 2.4; x.lineCap = "round";
+        [-12, 10].forEach((o) => { x.beginPath(); x.moveTo(d.fx + o, d.fy - 8); x.quadraticCurveTo(d.fx + o + 7, d.fy - 1, d.fx + o + 1, d.fy + 6); x.stroke(); });
+      }
+      burn(x, dt, breath && d, [rest[0], rest[1] - 6]);
+    }
+    if (!still) requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
