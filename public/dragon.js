@@ -1,11 +1,77 @@
 (() => {
   const css = document.createElement("style");
-  css.textContent = ".hero-dragon,.pedestal-crown,.crown-fire,.dmodal-dragon{display:none!important}.hero-stage{height:130px}";
+  css.textContent = `
+.hero-dragon,.pedestal-crown,.crown-fire,.dmodal-dragon{display:none!important}.hero-stage{height:130px}
+
+/* ===== BLUE FIRE MODE ===== */
+html.blue{--bg:#020617;--gold:#4cc9ff;--gold-2:#1e7bff;--gold-edge:#08368f;--mut:#9cbcf0}
+html.blue body{background:radial-gradient(ellipse 90% 50% at 50% 0%,rgba(30,123,255,.38),transparent 65%),radial-gradient(ellipse 90% 60% at 50% 100%,rgba(0,190,255,.34),transparent 65%),var(--bg)}
+html.blue .floor-grid,html.blue .ceil-grid{background-image:linear-gradient(rgba(76,201,255,.3) 1px,transparent 1px),linear-gradient(90deg,rgba(30,123,255,.28) 1px,transparent 1px)}
+html.blue .horizon-glow{background:linear-gradient(#020617,transparent 30%,rgba(30,123,255,.18) 48%,transparent 68%,#020617)}
+html.blue .cube i{border-color:rgba(76,201,255,.75);background:rgba(30,123,255,.14)}
+html.blue .top,html.blue .stat,html.blue .st{border-color:rgba(76,201,255,.65)}
+html.blue .card{background:linear-gradient(165deg,rgba(12,30,68,.95),rgba(4,10,28,.97));border-color:#3db8ff;animation:blaze 1.1s ease-in-out infinite alternate}
+@keyframes blaze{from{box-shadow:0 8px 0 #03102e,0 0 14px #1e7bff,0 -4px 22px rgba(0,200,255,.4)}to{box-shadow:0 8px 0 #03102e,0 0 30px #00b7ff,0 -10px 44px rgba(30,123,255,.75)}}
+html.blue .brand h1{animation:blueTitle .8s ease-in-out infinite alternate}
+@keyframes blueTitle{from{color:#bfeaff;text-shadow:0 3px 0 #1565d8,0 6px 0 #08368f,0 -4px 14px #00b7ff}to{color:#fff;text-shadow:0 3px 0 #1e7bff,0 6px 0 #0a44b0,0 -10px 28px #00d4ff,0 -18px 40px #1e5bff}}
+html.blue h2{color:#c9eeff;text-shadow:0 2px 0 #08368f,0 0 14px #00b7ff}
+html.blue .tilt-badge{background:rgba(76,201,255,.14);border-color:rgba(76,201,255,.5)}
+html.blue input:focus,html.blue select:focus{box-shadow:0 0 0 3px rgba(76,201,255,.3)}
+html.blue :is(#rb,#rk,#cf button,#gf button,.seg button.on,.btn.wa,.av){background:linear-gradient(#9be4ff,#1e8cff 55%,#0b56d0);border-color:#c8f0ff;color:#fff;text-shadow:0 1px 3px #03204f;box-shadow:0 5px 0 #08368f,0 0 22px rgba(0,183,255,.55)}
+`;
   document.head.append(css);
 
-  const TAU = Math.PI * 2, lerp = (a, b, k) => a + (b - a) * k;
+  const TAU = Math.PI * 2, lerp = (a, b, k) => a + (b - a) * k, rnd = (a, b) => a + Math.random() * (b - a);
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  /* ===== Blue flames ===== */
+  const sprite = document.createElement("canvas");
+  sprite.width = sprite.height = 64;
+  const sg = sprite.getContext("2d"), rg = sg.createRadialGradient(32, 32, 0, 32, 32, 32);
+  [[0, "rgba(220,250,255,1)"], [.25, "rgba(60,195,255,.85)"], [.6, "rgba(20,80,255,.35)"], [1, "rgba(10,20,180,0)"]].forEach((s) => rg.addColorStop(...s));
+  sg.fillStyle = rg; sg.fillRect(0, 0, 64, 64);
+
+  const spark = (list, x, y, r, vy, life, o) => list.push({ x, y, r, vy, life, o, a: 0, p: rnd(0, TAU) });
+  function flames(x, list, dt) {
+    x.globalCompositeOperation = "lighter";
+    for (let i = list.length - 1; i >= 0; i--) {
+      const p = list[i]; p.a += dt; const k = p.a / p.life;
+      if (k >= 1) { list.splice(i, 1); continue; }
+      p.x += Math.sin(p.a * 9 + p.p) * 16 * dt; p.y += p.vy * dt;
+      const r = p.r * (1 - k * .7);
+      x.globalAlpha = (1 - k) * p.o;
+      x.drawImage(sprite, p.x - r, p.y - r * 1.7, r * 2, r * 3.4);
+    }
+    x.globalAlpha = 1; x.globalCompositeOperation = "source-over";
+  }
+
+  // full screen fire (behind the content) + ignition flash
+  const sky = document.createElement("canvas"), sx = sky.getContext("2d"), skyFire = [];
+  sky.style.cssText = "position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;opacity:0;transition:opacity 1.4s";
+  const flash = document.createElement("div");
+  flash.style.cssText = "position:fixed;inset:0;pointer-events:none;z-index:60;opacity:0;background:radial-gradient(circle at 50% 180px,#fff,#2ab8ff 25%,rgba(20,60,255,.6) 60%,transparent)";
+  document.body.append(sky, flash);
+
+  let lit = false;
+  function ignite() {
+    lit = true;
+    document.documentElement.classList.add("blue");
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", "#041a55");
+    sky.style.opacity = 1;
+    flash.animate([{ opacity: 0 }, { opacity: .9, offset: .15 }, { opacity: 0 }], { duration: 1000, easing: "ease-out" });
+    navigator.vibrate?.(120);
+  }
+
+  function screenFire(dt) {
+    const w = Math.round(innerWidth / 2), h = Math.round(innerHeight / 2);
+    if (sky.width !== w || sky.height !== h) { sky.width = w; sky.height = h; }
+    sx.clearRect(0, 0, w, h);
+    for (let i = 0; i < 3; i++) spark(skyFire, rnd(0, w), h + 8, rnd(14, 34), -rnd(45, 140), rnd(.7, 1.5), .6);
+    spark(skyFire, Math.random() < .5 ? rnd(-4, 8) : rnd(w - 8, w + 4), rnd(h * .35, h), rnd(9, 19), -rnd(50, 110), rnd(.7, 1.3), .65);
+    flames(sx, skyFire, dt);
+  }
+
+  /* ===== Dragon + crown ===== */
   function makeCanvas(parent, h, top) {
     const c = document.createElement("canvas"), x = c.getContext("2d");
     c.style.cssText = `position:absolute;left:0;top:${top}px;width:100%;height:${h}px;pointer-events:none`;
@@ -85,7 +151,6 @@
     shape(x, "#f3d9a0", [-2, -4, -14, -18, -27, -17, -12, -10, 3, -7]);
     shape(x, "#c9a86a", [5, -6, -2, -18, -12, -23, 1, -13, 10, -7]);
     shape(x, "#c2202f", [-6, 0, -3, -12, 11, -8, 17, -3, 29, -2, 33, 2, 27, 5, 12, 4, -2, 7, -8, 5, -6, 0]);
-    x.fillStyle = "#fff3d0";
     for (let i = 0; i < 4; i++) shape(x, "#fff3d0", [11 + i * 4, 4, 12 + i * 4, 7, 13 + i * 4, 9, 14 + i * 4, 6, 14 + i * 4, 4]);
     x.shadowColor = "#ffb300"; x.shadowBlur = 8; x.fillStyle = "#ffd21f";
     x.beginPath(); x.ellipse(9, -3, 3.2, 1.9, .25, 0, TAU); x.fill();
@@ -100,27 +165,28 @@
   function crown(x, X, Y, a, glow) {
     x.save(); x.translate(X, Y); x.rotate(a);
     const g = x.createLinearGradient(-22, -16, 22, 14);
-    ["#8a5600", "#ffe27a", "#fffbe0", "#f0ae14", "#7a4700"].forEach((c, i) => g.addColorStop(i / 4, c));
-    x.shadowColor = "#ffae00"; x.shadowBlur = 8 + glow * 22; x.fillStyle = g;
+    (lit ? ["#08368f", "#4cc9ff", "#f0fcff", "#1e7bff", "#041a55"] : ["#8a5600", "#ffe27a", "#fffbe0", "#f0ae14", "#7a4700"]).forEach((c, i) => g.addColorStop(i / 4, c));
+    x.shadowColor = lit ? "#00c8ff" : "#ffae00"; x.shadowBlur = lit ? 30 : 8 + glow * 22; x.fillStyle = g;
     x.beginPath(); [[-22, 12], [-24, -12], [-11, -1], [0, -18], [11, -1], [24, -12], [22, 12]].forEach((p) => x.lineTo(...p)); x.fill();
     x.shadowBlur = 0; x.fillRect(-23, 11, 46, 6);
-    [[-24, -13], [0, -19], [24, -13]].forEach((p) => { x.fillStyle = "#fff6c8"; x.beginPath(); x.arc(...p, 3, 0, TAU); x.fill(); });
-    [[-11, "#ff2d55"], [0, "#00e5ff"], [11, "#22f59a"]].forEach(([p, c]) => { x.fillStyle = c; x.beginPath(); x.ellipse(p, 6, 3, 4, 0, 0, TAU); x.fill(); });
+    [[-24, -13], [0, -19], [24, -13]].forEach((p) => { x.fillStyle = lit ? "#e5faff" : "#fff6c8"; x.beginPath(); x.arc(...p, 3, 0, TAU); x.fill(); });
+    [[-11, "#ff2d55"], [0, "#00e5ff"], [11, "#22f59a"]].forEach(([p, c]) => { x.fillStyle = lit ? "#fff" : c; x.beginPath(); x.ellipse(p, 6, 3, 4, 0, 0, TAU); x.fill(); });
     x.restore();
   }
 
-  const fire = [];
+  // dragon breath (blue)
+  const fire = [], crownFire = [];
   function burn(x, dt, from, to) {
     if (from) for (let i = 0; i < 5; i++) {
-      const life = .35 + Math.random() * .2;
-      fire.push({ x: from.mx, y: from.my, vx: (to[0] - from.mx) / life + (Math.random() - .5) * 60, vy: (to[1] - from.my) / life + (Math.random() - .5) * 60, a: 0, life });
+      const life = rnd(.35, .55);
+      fire.push({ x: from.mx, y: from.my, vx: (to[0] - from.mx) / life + rnd(-30, 30), vy: (to[1] - from.my) / life + rnd(-30, 30), a: 0, life });
     }
     x.globalCompositeOperation = "lighter";
     for (let i = fire.length - 1; i >= 0; i--) {
       const p = fire[i]; p.a += dt; const k = p.a / p.life;
       if (k >= 1) { fire.splice(i, 1); continue; }
       p.x += p.vx * dt; p.y += p.vy * dt - k * 25 * dt;
-      x.fillStyle = `rgba(255,${Math.round(220 - 190 * k)},${Math.round(90 * (1 - k))},${(1 - k) * .55})`;
+      x.fillStyle = `rgba(${Math.round(150 * (1 - k))},${Math.round(230 - 180 * k)},255,${(1 - k) * .6})`;
       x.beginPath(); x.arc(p.x, p.y, 2 + k * 10, 0, TAU); x.fill();
     }
     x.globalCompositeOperation = "source-over";
@@ -141,7 +207,8 @@
   let face = -1, mFace = 1, swing = 0, vel = 0, last = performance.now(), t = 0;
 
   function frame(now) {
-    const dt = Math.min((now - last) / 1000, .05); last = now; t += dt;
+    const dt = Math.max(0, Math.min((now - last) / 1000, .05)); last = now; t += dt;
+    if (lit) screenFire(dt);
     const open = document.querySelector(".dmodal-backdrop.open");
     if (open && alertC) {
       const w = alertC.fit(), a = t * 1.1;
@@ -159,7 +226,11 @@
       const d = dragon(x, X, y, .72, f, t, breath ? 1 : 0);
       vel += ((carried ? -(next - px) * 14 : 0) - swing) * 40 * dt; vel *= Math.exp(-3 * dt); swing += vel * dt;
       const glow = u > .8 ? Math.sin((u - .8) / .2 * Math.PI) : 0;
-      crown(x, carried ? d.fx : rest[0], carried ? d.fy + 10 : rest[1], swing, glow);
+      const cx = carried ? d.fx : rest[0], cy = carried ? d.fy + 10 : rest[1];
+      if (!lit && u > .8 && u < .9) ignite(); // the breath has reached the crown
+      if (lit) for (let i = 0; i < 3; i++) spark(crownFire, cx + rnd(-22, 22), cy + rnd(4, 14), rnd(6, 13), -rnd(30, 75), rnd(.35, .75), .9);
+      flames(x, crownFire, dt);
+      crown(x, cx, cy, swing, glow);
       if (carried) { // talons drawn over the crown so it is really held
         x.strokeStyle = "#ffd98a"; x.lineWidth = 2.4; x.lineCap = "round";
         [-12, 10].forEach((o) => { x.beginPath(); x.moveTo(d.fx + o, d.fy - 8); x.quadraticCurveTo(d.fx + o + 7, d.fy - 1, d.fx + o + 1, d.fy + 6); x.stroke(); });
