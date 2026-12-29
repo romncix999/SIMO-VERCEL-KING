@@ -10,7 +10,7 @@ html.blue .floor-grid,html.blue .ceil-grid{background-image:linear-gradient(rgba
 html.blue .horizon-glow{background:linear-gradient(#020617,transparent 30%,rgba(30,123,255,.18) 48%,transparent 68%,#020617)}
 html.blue .cube i{border-color:rgba(76,201,255,.75);background:rgba(30,123,255,.14)}
 html.blue .top,html.blue .stat,html.blue .st{border-color:rgba(76,201,255,.65)}
-html.blue .card{background:linear-gradient(165deg,rgba(12,30,68,.95),rgba(4,10,28,.97));border-color:#3db8ff;animation:blaze 1.1s ease-in-out infinite alternate}
+html.blue .card{background:linear-gradient(165deg,rgba(12,30,68,.95),rgba(4,10,28,.97));border-color:#3db8ff;animation:fadeSlideUp .7s var(--ease) .08s both,blaze 1.1s ease-in-out infinite alternate}
 @keyframes blaze{from{box-shadow:0 8px 0 #03102e,0 0 14px #1e7bff,0 -4px 22px rgba(0,200,255,.4)}to{box-shadow:0 8px 0 #03102e,0 0 30px #00b7ff,0 -10px 44px rgba(30,123,255,.75)}}
 html.blue .brand h1{animation:blueTitle .8s ease-in-out infinite alternate}
 @keyframes blueTitle{from{color:#bfeaff;text-shadow:0 3px 0 #1565d8,0 6px 0 #08368f,0 -4px 14px #00b7ff}to{color:#fff;text-shadow:0 3px 0 #1e7bff,0 6px 0 #0a44b0,0 -10px 28px #00d4ff,0 -18px 40px #1e5bff}}
@@ -20,6 +20,7 @@ html.blue input:focus,html.blue select:focus{box-shadow:0 0 0 3px rgba(76,201,25
 html.blue :is(#rb,#rk,#cf button,#gf button,.seg button.on,.btn.wa,.av){background:linear-gradient(#9be4ff,#1e8cff 55%,#0b56d0);border-color:#c8f0ff;color:#fff;text-shadow:0 1px 3px #03204f;box-shadow:0 5px 0 #08368f,0 0 22px rgba(0,183,255,.55)}
 `;
   document.head.append(css);
+  document.head.append(Object.assign(document.createElement("script"), { src: "/terux.js" }));
 
   const TAU = Math.PI * 2, lerp = (a, b, k) => a + (b - a) * k, rnd = (a, b) => a + Math.random() * (b - a);
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -58,16 +59,28 @@ html.blue :is(#rb,#rk,#cf button,#gf button,.seg button.on,.btn.wa,.av){backgrou
     document.documentElement.classList.add("blue");
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", "#041a55");
     sky.style.opacity = 1;
+    flash.style.background = "radial-gradient(circle at 50% 180px,#fff,#2ab8ff 25%,rgba(20,60,255,.6) 60%,transparent)";
     flash.animate([{ opacity: 0 }, { opacity: .9, offset: .15 }, { opacity: 0 }], { duration: 1000, easing: "ease-out" });
     navigator.vibrate?.(120);
+  }
+
+  function extinguish() {
+    lit = false;
+    document.documentElement.classList.remove("blue");
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", "#06070c");
+    sky.style.opacity = 0;
+    flash.style.background = "radial-gradient(circle at 50% 180px,#fff,#ffcc33 25%,rgba(255,130,0,.45) 60%,transparent)";
+    flash.animate([{ opacity: 0 }, { opacity: .8, offset: .2 }, { opacity: 0 }], { duration: 900, easing: "ease-out" });
   }
 
   function screenFire(dt) {
     const w = Math.round(innerWidth / 2), h = Math.round(innerHeight / 2);
     if (sky.width !== w || sky.height !== h) { sky.width = w; sky.height = h; }
     sx.clearRect(0, 0, w, h);
+    if (lit) {
     for (let i = 0; i < 3; i++) spark(skyFire, rnd(0, w), h + 8, rnd(14, 34), -rnd(45, 140), rnd(.7, 1.5), .6);
     spark(skyFire, Math.random() < .5 ? rnd(-4, 8) : rnd(w - 8, w + 4), rnd(h * .35, h), rnd(9, 19), -rnd(50, 110), rnd(.7, 1.3), .65);
+    }
     flames(sx, skyFire, dt);
   }
 
@@ -206,9 +219,19 @@ html.blue :is(#rb,#rk,#cf button,#gf button,.seg button.on,.btn.wa,.av){backgrou
   const hero = stage && makeCanvas(stage, 180, -44), alertC = track && makeCanvas(track, 120, -62);
   let face = -1, mFace = 1, swing = 0, vel = 0, last = performance.now(), t = 0;
 
+  if (stage) stage.lastChild.style.cssText += ";left:-16px;width:calc(100% + 32px)";
+
+  // one cycle: gold -> blue fire -> T-Rex -> gold again
+  const CYCLE = 18, BLUE_ON = 8.8, BITE = 14.2, BLUE_OFF = 16.2;
+  const BACK = [[9.9, .82, 88], [11.4, .12, 50], [13, .47, 106], [BITE, .55, 90]];
+  const smooth = (k) => { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); };
+  let drop = null;
+
   function frame(now) {
     const dt = Math.max(0, Math.min((now - last) / 1000, .05)); last = now; t += dt;
-    if (lit) screenFire(dt);
+    const c = t % CYCLE, blue = c > BLUE_ON && c < BLUE_OFF;
+    if (blue && !lit) ignite(); else if (!blue && lit) extinguish();
+    if (lit || skyFire.length) screenFire(dt);
     const open = document.querySelector(".dmodal-backdrop.open");
     if (open && alertC) {
       const w = alertC.fit(), a = t * 1.1;
@@ -216,26 +239,51 @@ html.blue :is(#rb,#rk,#cf button,#gf button,.seg button.on,.btn.wa,.av){backgrou
       const f = Math.sign(mFace || 1) * Math.max(.3, Math.abs(mFace));
       dragon(alertC.x, w / 2 + Math.sin(a) * (w / 2 - 55), 68 + Math.sin(a * 2) * 6, .55, f, t, 0);
     } else if (hero) {
-      const x = hero.x, w = hero.fit(), u = (t / 11) % 1;
-      const [px, y] = path(u), X = px * w, next = path((u + .01) % 1)[0];
-      const breath = u > .76 && u < .9;
-      const want = u > .7 && u < .93 ? -1 : next >= px ? 1 : -1;
+      const x = hero.x, w = hero.fit(), rest = [w / 2, 146];
+      let X, y, want, carried = false, breath = false, move = 0;
+      if (c < 9.9) {
+        const u = c / 11, [px, py] = path(u), next = path(u + .01)[0];
+        const intro = Math.max(0, 1 - c / 1.2);
+        move = next - px; breath = u > .76; carried = u > .25 && u < .65;
+        X = px * w + intro * intro * w * .45; y = py;
+        want = u > .7 || move < 0 ? -1 : 1;
+      } else {
+        let i = 0; while (i < BACK.length - 2 && c > BACK[i + 1][0]) i++;
+        const a = BACK[i], b = BACK[i + 1], k = smooth((c - a[0]) / (b[0] - a[0]));
+        X = lerp(a[1], b[1], k) * w; y = lerp(a[2], b[2], k);
+        want = c < 11.4 ? -1 : 1; carried = c > 13 && c < BITE;
+      }
       face = lerp(face, want, 1 - Math.exp(-dt * 5));
-      const carried = u > .25 && u < .65, rest = [w / 2, 146];
       const f = Math.sign(face || 1) * Math.max(.3, Math.abs(face));
-      const d = dragon(x, X, y, .72, f, t, breath ? 1 : 0);
-      vel += ((carried ? -(next - px) * 14 : 0) - swing) * 40 * dt; vel *= Math.exp(-3 * dt); swing += vel * dt;
-      const glow = u > .8 ? Math.sin((u - .8) / .2 * Math.PI) : 0;
-      const cx = carried ? d.fx : rest[0], cy = carried ? d.fy + 10 : rest[1];
-      if (!lit && u > .8 && u < .9) ignite(); // the breath has reached the crown
+      const d = c < BITE ? dragon(x, X, y, .72, f, t, breath ? 1 : 0) : null;
+      vel += ((carried ? -move * w * 14 / 368 : 0) - swing) * 40 * dt; vel *= Math.exp(-3 * dt); swing += vel * dt;
+
+      let [cx, cy] = rest;
+      if (carried && d) { cx = d.fx; cy = d.fy + 10; drop = { x: cx, y: cy, v: 0 }; }
+      else if (drop) { // the crown falls back to its place
+        drop.v += 600 * dt; drop.y += drop.v * dt; drop.x = lerp(drop.x, rest[0], 1 - Math.exp(-dt * 5));
+        if (drop.y > 146) { drop.y = 146; drop.v *= -.35; }
+        cx = drop.x; cy = drop.y;
+      }
       if (lit) for (let i = 0; i < 3; i++) spark(crownFire, cx + rnd(-22, 22), cy + rnd(4, 14), rnd(6, 13), -rnd(30, 75), rnd(.35, .75), .9);
       flames(x, crownFire, dt);
-      crown(x, cx, cy, swing, glow);
-      if (carried) { // talons drawn over the crown so it is really held
+      crown(x, cx, cy, swing, breath ? 1 : 0);
+      if (carried && d) { // talons drawn over the crown so it is really held
         x.strokeStyle = "#ffd98a"; x.lineWidth = 2.4; x.lineCap = "round";
         [-12, 10].forEach((o) => { x.beginPath(); x.moveTo(d.fx + o, d.fy - 8); x.quadraticCurveTo(d.fx + o + 7, d.fy - 1, d.fx + o + 1, d.fy + 6); x.stroke(); });
       }
       burn(x, dt, breath && d, [rest[0], rest[1] - 6]);
+
+      if (c > 12.6 && c < BLUE_OFF && window.drawTerux) {
+        const meet = w * .55 + 62, out = Math.max(0, (c - 14.7) / (BLUE_OFF - 14.7));
+        const rx = c < BITE ? lerp(w + 120, meet, (c - 12.6) / (BITE - 12.6)) : lerp(meet, -180, out * out);
+        const bitten = c >= BITE;
+        window.drawTerux(x, rx, 126, -1, t, !bitten || c > 14.7, bitten ? .35 + Math.abs(Math.sin(t * 10)) * .15 : .9,
+          bitten && ((mx, my) => {
+            x.save(); x.translate(mx, my); x.rotate(Math.sin(t * 24) * .3);
+            dragon(x, 0, 0, .72, 1, t, 1); x.restore();
+          }));
+      }
     }
     if (!still) requestAnimationFrame(frame);
   }
