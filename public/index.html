@@ -2,7 +2,7 @@
 <html lang="en" translate="no">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="google" content="notranslate">
 <meta name="theme-color" content="#06070c">
 <title>KING TASK BY SIMO</title>
@@ -36,17 +36,19 @@
 html {
   -webkit-text-size-adjust: 100%;
   background: var(--bg);
+  overflow-x: clip;
+  overflow-anchor: none;
 }
 
 body {
   margin: 0;
-  min-height: 100dvh;
-  padding: calc(78px + env(safe-area-inset-top, 0px)) 16px calc(40px + env(safe-area-inset-bottom, 0px));
+  min-height: 100%;
+  padding: calc(78px + env(safe-area-inset-top, 0px)) 16px calc(180px + env(safe-area-inset-bottom, 0px));
   color: var(--ink);
   font: 600 15px/1.5 "Space Grotesk", system-ui, -apple-system, sans-serif;
   display: flex;
   justify-content: center;
-  overflow-x: hidden;
+  overflow-anchor: none;
   background:
     radial-gradient(ellipse 90% 50% at 50% 0%, rgba(255, 204, 51, 0.16), transparent 65%),
     radial-gradient(ellipse 70% 50% at 50% 100%, rgba(0, 229, 255, 0.12), transparent 65%),
@@ -617,7 +619,9 @@ label {
 }
 
 input, select {
-  font: 600 15px "Space Grotesk", system-ui, sans-serif;
+  font: 600 16px "Space Grotesk", system-ui, sans-serif;
+  scroll-margin-top: 108px;
+  scroll-margin-bottom: 180px;
   letter-spacing: normal;
   text-transform: none;
   padding: 13px 14px;
@@ -845,124 +849,8 @@ pre:empty, #gmsg:empty { display: none; }
 }
 .code::after { display: none; }
 
-/* ====== DRAGON ALERT INPUT MODAL ====== */
-.dmodal-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 95;
-  background: rgba(3, 4, 8, 0.78);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.22s ease;
-}
-
-.dmodal-backdrop.open {
-  opacity: 1;
-  pointer-events: auto;
-}
-
-.dmodal-box {
-  position: relative;
-  width: 100%;
-  max-width: 370px;
-  border-radius: 22px;
-  background: linear-gradient(170deg, #1b2138 0%, #0d101d 100%);
-  border: 1.5px solid rgba(255, 204, 51, 0.55);
-  padding: 26px 18px 18px;
-  box-shadow:
-    0 9px 0 #05070e,
-    0 24px 56px rgba(0, 0, 0, 0.85);
-  transform: translate3d(0, 22px, 0) scale(0.95);
-  transition: transform 0.26s var(--ease);
-  overflow: visible;
-}
-
-.dmodal-backdrop.open .dmodal-box {
-  transform: translate3d(0, 0, 0) scale(1);
-}
-
-.dmodal-dragon-track {
-  position: absolute;
-  top: -34px;
-  left: 12px;
-  right: 12px;
-  height: 44px;
-  pointer-events: none;
-  overflow: visible;
-}
-
-.dmodal-dragon {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 64px;
-  height: 42px;
-  will-change: transform;
-  animation: modalDragonPatrol 3.6s ease-in-out infinite alternate;
-}
-
-@keyframes modalDragonPatrol {
-  0% { transform: translate3d(0, 0, 0) scaleX(-1); }
-  48% { transform: translate3d(calc(100% + 145px), -4px, 0) scaleX(-1); }
-  52% { transform: translate3d(calc(100% + 145px), -4px, 0) scaleX(1); }
-  100% { transform: translate3d(0, 0, 0) scaleX(1); }
-}
-
-.dmodal-title {
-  font: 800 12.5px/1.2 "JetBrains Mono", monospace;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--gold);
-  margin: 0 0 12px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.dmodal-input-wrap {
-  position: relative;
-  margin-bottom: 14px;
-}
-
-.dmodal-input-wrap input {
-  padding-right: 48px;
-  font-size: 16px;
-}
-
-.dmodal-eye {
-  position: absolute;
-  right: 8px;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: #171c2e;
-  color: var(--gold);
-  padding: 0;
-  box-shadow: none;
-}
-.dmodal-eye::after { display: none; }
-.dmodal-eye:active { transform: translateY(-50%) scale(0.92); box-shadow: none; }
-
-.dmodal-actions {
-  display: grid;
-  grid-template-columns: 1fr 1.4fr;
-  gap: 10px;
-}
-
-.dmodal-actions button {
-  padding: 12px;
-  font-size: 13px;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .floor-grid, .embers span, .aura-ring, .hero-dragon, .pedestal-crown, .crown-fire, .dragon-wing, .dragon-breath, .dmodal-dragon, .eq.on b, .tilt-badge i, .dot, .card::before, button::after, .brand h1 {
+  .floor-grid, .embers span, .aura-ring, .hero-dragon, .pedestal-crown, .crown-fire, .dragon-wing, .dragon-breath, .eq.on b, .tilt-badge i, .dot, .card::before, button::after, .brand h1 {
     animation: none;
   }
 }
@@ -1143,36 +1031,6 @@ pre:empty, #gmsg:empty { display: none; }
   </section>
 </main>
 
-<!-- Dragon Alert Modal for ALL Input Fields -->
-<div class="dmodal-backdrop" id="dragonModal" aria-hidden="true">
-  <div class="dmodal-box" role="dialog" aria-modal="true" aria-labelledby="dmLabel">
-    <div class="dmodal-dragon-track" aria-hidden="true">
-      <svg class="dmodal-dragon" viewBox="0 0 90 56">
-        <path d="M18 28 L2 22 L8 28 L2 34 Z" fill="#ff9900"/>
-        <path class="dragon-wing" d="M44 26 L60 6 L72 14 L62 26 Z" fill="#ff3b60" stroke="#ffe066" stroke-width="1.2"/>
-        <path d="M22 28 Q38 18 62 28 Q66 35 54 38 Q36 40 24 33 Z" fill="#e63956" stroke="#ffcc33" stroke-width="1.4"/>
-        <path d="M24 28 L14 23 L10 27 L14 31 Z" fill="#ffaa00"/>
-        <circle cx="15" cy="26" r="1.8" fill="#00e5ff"/>
-        <path d="M62 28 Q76 32 86 22 L80 34 Z" fill="#ffcc33"/>
-      </svg>
-    </div>
-    <div class="dmodal-title">
-      <span id="dmLabel">ENTER VALUE</span>
-      <span style="color:var(--cyan);font-size:10px">DRAGON INPUT</span>
-    </div>
-    <div class="dmodal-input-wrap">
-      <input id="dmInput" type="text" autocomplete="off" />
-      <button type="button" class="dmodal-eye" id="dmEye" hidden aria-label="Show or hide">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
-      </button>
-    </div>
-    <div class="dmodal-actions">
-      <button type="button" class="ghost" id="dmCancel">Cancel</button>
-      <button type="button" id="dmSave">Confirm</button>
-    </div>
-  </div>
-</div>
-
 <script>
 /* ===== Original App Logic (100% Preserved & Clean) ===== */
 const $ = (id) => document.getElementById(id);
@@ -1258,13 +1116,19 @@ $("rf").onsubmit = (e) => { e.preventDefault(); return busy($("rb"), async () =>
   if (!d.ok) { $("rmsg").className = "msg err"; $("rmsg").textContent = d.message; return; }
   T = d.token;
   try { localStorage.setItem("king_token", T); localStorage.setItem("king_has", "1"); } catch (err) {}
-  boot();
+  
+
+
+boot();
 }); };
 
 $("cf").onsubmit = (e) => { e.preventDefault(); return busy(e.submitter || $("cf").querySelector("button"), async () => {
   const d = await api({ action: "redeem", code: $("code").value });
   $("msg").className = "msg err"; $("msg").textContent = d.ok ? "" : d.message;
-  if (d.ok || d.state) boot();
+  if (d.ok || d.state) 
+
+
+boot();
 }); };
 
 $("tf").onsubmit = (e) => { e.preventDefault(); return busy($("rk"), async () => {
@@ -1282,7 +1146,10 @@ $("auton").onclick = () => busy($("auton"), async () => {
   if (d.ok) saveCred();
   if (d.ok || d.state) setTimeout(boot, 1200);
 });
-$("autoff").onclick = () => busy($("autoff"), async () => { await api({ action: "auto_off" }); $("msg").textContent = ""; boot(); });
+$("autoff").onclick = () => busy($("autoff"), async () => { await api({ action: "auto_off" }); $("msg").textContent = ""; 
+
+
+boot(); });
 
 /* ===== Admin ===== */
 const h = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); kids.forEach((k) => e.append(k)); return e; };
@@ -1380,79 +1247,19 @@ if (want) {
   addEventListener("pointerdown", first);
 }
 
-/* ===== Dragon Alert Modal Controller (Single Clean Instance) ===== */
-(function initDragonModal() {
-  const modal = document.getElementById("dragonModal");
-  const dmInput = document.getElementById("dmInput");
-  const dmLabel = document.getElementById("dmLabel");
-  const dmEye = document.getElementById("dmEye");
-  const dmSave = document.getElementById("dmSave");
-  const dmCancel = document.getElementById("dmCancel");
-  let activeField = null;
 
-  function getFieldLabel(el) {
-    const lbl = el.closest("label");
-    if (lbl) {
-      const txt = lbl.childNodes[0] && lbl.childNodes[0].textContent ? lbl.childNodes[0].textContent.trim() : "";
-      if (txt) return txt;
-    }
-    return el.getAttribute("placeholder") || el.getAttribute("name") || "ENTER VALUE";
-  }
 
-  function openModal(el) {
-    if (el.disabled || el.readOnly) return;
-    if (el.type === "checkbox" || el.type === "radio" || el.tagName === "SELECT") return;
-    activeField = el;
-    dmLabel.textContent = getFieldLabel(el);
-    dmInput.type = el.type || "text";
-    dmInput.inputMode = el.getAttribute("inputmode") || "";
-    dmInput.placeholder = el.getAttribute("placeholder") || "";
-    dmInput.maxLength = el.maxLength > 0 ? el.maxLength : 200;
-    dmInput.value = el.value || "";
-    dmEye.hidden = el.type !== "password";
-    dmInput.style.paddingRight = el.type === "password" ? "48px" : "14px";
-    modal.classList.add("open");
-    modal.setAttribute("aria-hidden", "false");
-    setTimeout(() => { dmInput.focus(); }, 60);
-  }
-
-  function closeModal(save) {
-    if (save && activeField) {
-      activeField.value = dmInput.value;
-      activeField.dispatchEvent(new Event("input", { bubbles: true }));
-      activeField.dispatchEvent(new Event("change", { bubbles: true }));
-    }
-    modal.classList.remove("open");
-    modal.setAttribute("aria-hidden", "true");
-    activeField = null;
-  }
-
-  document.addEventListener("pointerdown", (e) => {
-    const el = e.target;
-    if (!el || el.tagName !== "INPUT") return;
-    if (el.id === "dmInput") return;
-    if (el.type === "checkbox" || el.type === "radio") return;
-    if (el.disabled || el.readOnly) return;
-    e.preventDefault();
-    el.blur();
-    openModal(el);
-  }, true);
-
-  dmEye.addEventListener("click", () => {
-    dmInput.type = dmInput.type === "password" ? "text" : "password";
-    dmInput.focus();
-  });
-
-  dmSave.addEventListener("click", () => closeModal(true));
-  dmCancel.addEventListener("click", () => closeModal(false));
-  modal.addEventListener("click", (e) => { if (e.target === modal) closeModal(false); });
-  dmInput.addEventListener("keydown", (e) => {
-    if (e.key === "Enter") { e.preventDefault(); closeModal(true); }
-    if (e.key === "Escape") closeModal(false);
-  });
-})();
 
 boot();
+/* ===== Mobile Keyboard Scroll Stability Fix ===== */
+document.addEventListener("focusin", (e) => {
+  const el = e.target;
+  if (!el || (el.tagName !== "INPUT" && el.tagName !== "SELECT")) return;
+  if (el.type === "checkbox" || el.type === "radio") return;
+  setTimeout(() => {
+    try { el.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (err) {}
+  }, 260);
+});
 </script>
 <script src="/dragon.js"></script>
 </body>
